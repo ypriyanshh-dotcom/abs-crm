@@ -1,0 +1,3585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>ABS CRM Dashboard</title>
+<meta name="theme-color" content="#0a2540">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============ DESIGN TOKENS ============ */
+  :root {
+    --navy: #0a2540;
+    --navy-2: #1e3a5f;
+    --gold: #d4af37;
+    --green: #16a34a;
+    --green-soft: #d1fae5;
+    --green-ink: #047857;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+    --blue-ink: #1e40af;
+    --cyan: #0891b2;
+    --cyan-soft: #cffafe;
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --amber-ink: #92400e;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --red-ink: #b91c1c;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #e5e9ef;
+    --border-strong: #cfd6e0;
+    --text: #0a2540;
+    --muted: #6b7280;
+    --muted-2: #9ca3af;
+    --shadow-xs: 0 1px 2px rgba(10,37,64,0.04);
+    --shadow-sm: 0 1px 3px rgba(10,37,64,0.05), 0 1px 2px rgba(10,37,64,0.03);
+    --shadow-md: 0 4px 10px rgba(10,37,64,0.06), 0 2px 4px rgba(10,37,64,0.04);
+    --shadow-lg: 0 10px 30px rgba(10,37,64,0.10);
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 10px;
+    --r-xl: 12px;
+    --r-pill: 999px;
+    --header-h: 56px;
+  }
+
+  /* ============ RESET ============ */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: var(--bg); }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overscroll-behavior: none; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select { font-family: inherit; }
+  a { color: var(--blue); text-decoration: none; }
+  code { font-family: 'SF Mono', Monaco, Consolas, monospace; font-size: 0.9em; background: rgba(10,37,64,0.06); padding: 1px 5px; border-radius: 4px; }
+
+  /* ============ APP HEADER ============ */
+  .app-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--navy);
+    color: #fff;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .app-title {
+    font-size: 15px; font-weight: 800; letter-spacing: -0.3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .app-title .logo { font-size: 18px; }
+  .header-spacer { flex: 1; }
+  .header-actions {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .header-actions .user-badge {
+    font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500;
+    padding: 4px 10px; background: rgba(255,255,255,0.10);
+    border-radius: var(--r-pill); margin-right: 4px;
+    white-space: nowrap;
+  }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: var(--r-md);
+    background: rgba(255,255,255,0.10);
+    color: #fff;
+    font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.18); }
+  .icon-btn:active { background: rgba(255,255,255,0.05); }
+
+  /* ============ MAIN CONTAINER ============ */
+  .main {
+    max-width: 1280px; margin: 0 auto;
+    padding: 16px;
+  }
+  @media (min-width: 768px) { .main { padding: 22px 26px; } }
+
+  /* ============ STATES ============ */
+  .state-banner {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 30px 20px;
+    text-align: center; box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+  }
+  .state-banner .icon { font-size: 36px; margin-bottom: 8px; opacity: 0.7; }
+  .state-banner h3 { font-size: 16px; margin-bottom: 6px; color: var(--navy); }
+  .state-banner p { font-size: 13px; color: var(--muted); }
+  .state-banner.error { border-left: 4px solid var(--red); }
+  .state-banner.warning { border-left: 4px solid var(--amber); }
+
+  /* ============ KPI HERO ============ */
+  .kpi-hero {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+    align-items: stretch;
+  }
+  @media (min-width: 600px) { .kpi-hero { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+  @media (min-width: 1000px) { .kpi-hero { grid-template-columns: repeat(6, 1fr); } }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: var(--r-lg);
+    padding: 14px 14px 16px;
+    box-shadow: var(--shadow-xs);
+    display: flex; flex-direction: column;
+    min-height: 110px;
+    position: relative;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  }
+  .kpi-card.clickable { cursor: pointer; }
+  .kpi-card.clickable::after {
+    content: '→'; position: absolute; top: 12px; right: 12px;
+    color: var(--muted-2); font-size: 13px;
+    opacity: 0;  transition: opacity 0.15s, transform 0.15s;
+  }
+  .kpi-card.clickable:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .kpi-card.clickable:hover::after { opacity: 1; transform: translateX(2px); }
+  .kpi-card.critical { border-left-color: var(--red); }
+  .kpi-card.warning  { border-left-color: var(--amber); }
+  .kpi-card.success  { border-left-color: var(--green); }
+  .kpi-card.info     { border-left-color: var(--cyan); }
+  .kpi-card.purple   { border-left-color: var(--purple); }
+  .kpi-card.gold     { border-left-color: var(--gold); }
+  .kpi-label {
+    font-size: 10.5px; color: var(--muted);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 6px; min-height: 2.6em;
+    line-height: 1.3; padding-right: 16px;
+    display: flex; align-items: flex-start; gap: 5px;
+  }
+  .kpi-value {
+    font-size: 26px; font-weight: 800;
+    font-variant-numeric: tabular-nums; line-height: 1.05;
+    letter-spacing: -0.5px; margin-top: auto; color: var(--text);
+  }
+  .kpi-card.critical .kpi-value { color: var(--red); }
+  .kpi-card.warning  .kpi-value { color: var(--amber); }
+  .kpi-card.success  .kpi-value { color: var(--green); }
+  .kpi-card.info     .kpi-value { color: var(--cyan); }
+  .kpi-card.purple   .kpi-value { color: var(--purple); }
+  .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; font-weight: 500; }
+
+  /* ============ TABS ============ */
+  .tabs-wrap {
+    position: sticky; top: var(--header-h);
+    z-index: 50;
+    background: var(--bg);
+    margin: 0 -16px 18px;
+    padding: 8px 16px;
+  }
+  @media (min-width: 768px) { .tabs-wrap { margin: 0 -26px 20px; padding: 8px 26px; } }
+  .tabs-wrap-inner {
+    max-width: 1280px; margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-xs);
+    padding: 5px;
+    position: relative;
+  }
+  .tabs {
+    display: flex; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+    gap: 3px;
+  }
+  .tabs::-webkit-scrollbar { height: 4px; }
+  .tabs::-webkit-scrollbar-thumb { background: rgba(10,37,64,0.15); border-radius: 3px; }
+  .tab {
+    padding: 9px 14px;
+    border-radius: var(--r-md);
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap; flex-shrink: 0;
+    scroll-snap-align: start;
+    transition: background 0.15s, color 0.15s;
+    position: relative;
+  }
+  .tab:hover:not(.active) { background: var(--bg); color: var(--text); }
+  .tab.active {
+    background: #f0f4fa;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .tab.active::after {
+    content: ''; position: absolute;
+    left: 14px; right: 14px; bottom: 2px;
+    height: 2px; background: var(--gold);
+    border-radius: 2px;
+  }
+
+  /* ============ CARDS / GRIDS ============ */
+  .grid {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+    align-items: stretch;
+  }
+  .grid.cols-2 { grid-template-columns: 1fr; }
+  .grid.cols-3 { grid-template-columns: 1fr; }
+  @media (min-width: 700px) {
+    .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .grid.cols-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1000px) {
+    .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-xs);
+    display: flex; flex-direction: column;
+    height: 100%;
+  }
+  .card-title {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title .pill {
+    background: var(--bg);
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: var(--r-pill);
+    letter-spacing: 0.3px;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  /* ============ EMPTY STATE ============ */
+  .empty-state {
+    text-align: center;
+    padding: 18px 14px;
+    color: var(--muted);
+    font-size: 12.5px;
+    background: #fafbfc;
+    border: 1px dashed var(--border);
+    border-radius: var(--r-md);
+    min-height: 56px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    line-height: 1.4;
+  }
+  .empty-state .em { font-size: 16px; opacity: 0.6; }
+
+  /* ============ DISTRIBUTION BARS ============ */
+  .dist-row { padding: 7px 0; }
+  .dist-row + .dist-row { border-top: 1px solid #f3f5f8; }
+  .dist-row-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; gap: 10px;
+  }
+  .dist-name {
+    color: var(--text); font-weight: 700; font-size: 13px;
+    max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -0.1px;
+  }
+  .dist-meta {
+    color: var(--muted); font-size: 11.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .dist-bar {
+    height: 7px; background: #eef1f5;
+    border-radius: var(--r-pill); overflow: hidden;
+  }
+  .dist-fill {
+    height: 100%; border-radius: var(--r-pill);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--blue);
+  }
+  .dist-fill.gold { background: var(--gold); }
+  .dist-fill.green { background: var(--green); }
+  .dist-fill.cyan { background: var(--cyan); }
+  .dist-fill.red { background: var(--red); }
+  .dist-fill.purple { background: var(--purple); }
+  .dist-fill.amber { background: var(--amber); }
+
+  /* ============ FUNNEL ============ */
+  .funnel {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff; border-radius: var(--r-lg);
+    padding: 18px; box-shadow: var(--shadow-sm);
+  }
+  .funnel-head {
+    font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 14px;
+  }
+  .funnel-stages {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 600px) { .funnel-stages { grid-template-columns: repeat(4, 1fr); } }
+  .funnel-stage {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: var(--r-md);
+    padding: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .funnel-stage:hover { background: rgba(255,255,255,0.14); }
+  .funnel-stage .lbl {
+    font-size: 10.5px; font-weight: 700;
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .funnel-stage .val {
+    font-size: 24px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px; line-height: 1;
+  }
+  .funnel-stage .sub {
+    font-size: 10.5px; color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+  }
+
+  /* ============ COUNSELLOR BRANCH GRID ============ */
+  .branch-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 600px) { .branch-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .branch-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (min-width: 1200px) { .branch-grid { grid-template-columns: repeat(4, 1fr); } }
+  .branch-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    display: flex; flex-direction: column;
+  }
+  .branch-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .branch-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 8px; }
+  .branch-card-name { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.2px; }
+  .branch-pill {
+    background: var(--blue-soft); color: var(--blue-ink);
+    padding: 2px 8px; border-radius: var(--r-pill);
+    font-size: 10px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .branch-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .branch-stat {
+    text-align: center;
+    background: var(--bg);
+    padding: 8px 4px;
+    border-radius: var(--r-md);
+  }
+  .branch-stat .val {
+    font-size: 18px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .branch-stat .lbl {
+    font-size: 10px; color: var(--muted);
+    text-transform: uppercase; font-weight: 600;
+    letter-spacing: 0.4px; margin-top: 4px;
+  }
+
+  /* ============ PERSON TILE (Telecaller/Counsellor list) ============ */
+  .person-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 700px) { .person-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .person-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .person-tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: var(--r-lg);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    position: relative;
+  }
+  .person-tile:hover {
+    border-color: var(--border-strong);
+    border-left-color: var(--navy);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .person-tile.critical { border-left-color: var(--red); }
+  .person-tile.warning  { border-left-color: var(--amber); }
+  .person-tile.success  { border-left-color: var(--green); }
+  .person-tile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .person-name { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -0.2px; }
+  .person-badge {
+    font-size: 10px; font-weight: 800;
+    padding: 2px 8px; border-radius: var(--r-pill);
+    text-transform: uppercase; letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .person-badge.critical { background: var(--red-soft); color: var(--red-ink); }
+  .person-badge.warning  { background: var(--amber-soft); color: var(--amber-ink); }
+  .person-badge.success  { background: var(--green-soft); color: var(--green-ink); }
+  .person-badge.neutral  { background: var(--bg); color: var(--muted); }
+  .person-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .person-stat {
+    background: var(--bg);
+    padding: 7px 4px;
+    border-radius: var(--r-md);
+    text-align: center;
+  }
+  .person-stat .val {
+    font-size: 16px; font-weight: 800;
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .person-stat .lbl {
+    font-size: 9.5px; color: var(--muted);
+    text-transform: uppercase; font-weight: 600;
+    letter-spacing: 0.3px; margin-top: 3px;
+  }
+  .person-dl-btn {
+    position: absolute; top: 10px; right: 10px;
+    width: 26px; height: 26px;
+    background: var(--green-soft); color: var(--green-ink);
+    border-radius: var(--r-md);
+    font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+    opacity: 0;
+  }
+  .person-tile:hover .person-dl-btn { opacity: 1; }
+  .person-dl-btn:hover { background: #a7f3d0; }
+
+  /* ============ DONUT CHART ============ */
+  .donut-wrap {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  @media (max-width: 480px) { .donut-wrap { grid-template-columns: 110px 1fr; gap: 12px; } }
+  .donut-svg-wrap { position: relative; width: 100%; max-width: 140px; }
+  .donut-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center-val { font-size: 22px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .donut-center-lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 4px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 5px; }
+  .donut-legend-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+    gap: 8px;
+  }
+  .donut-legend-row:hover { background: var(--bg); border-color: var(--border); }
+  .donut-legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .legend-bullet { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { font-size: 12px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-val { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ============ TREND BARS ============ */
+  .trend-bars { display: flex; align-items: flex-end; gap: 6px; height: 110px; padding: 4px 0; }
+  .trend-bar {
+    flex: 1; min-width: 0;
+    background: var(--gold);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    transition: background 0.15s;
+    cursor: pointer;
+    min-height: 4px;
+  }
+  .trend-bar:hover { background: #b8941d; }
+  .trend-bar-val {
+    position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .trend-labels {
+    display: flex; gap: 6px;
+    margin-top: 6px;
+    font-size: 10px; color: var(--muted); font-weight: 600;
+  }
+  .trend-labels > div { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ============ FILTER BAR ============ */
+  .filter-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .filter-bar input, .filter-bar select {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    font-size: 12.5px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    transition: border 0.15s;
+  }
+  .filter-bar input:focus, .filter-bar select:focus {
+    outline: none; border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(10,37,64,0.08);
+  }
+  .filter-bar input { flex: 1; min-width: 160px; }
+  .filter-chip {
+    padding: 6px 11px;
+    border-radius: var(--r-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-chip:hover { background: #eef1f5; }
+  .filter-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .filter-clear {
+    color: var(--red); font-size: 11.5px; font-weight: 700;
+    padding: 6px 11px; border-radius: var(--r-pill);
+  }
+  .filter-clear:hover { background: var(--red-soft); }
+
+  /* ============ DUSTBIN WARNING ============ */
+  .warn-banner {
+    background: var(--amber-soft);
+    color: var(--amber-ink);
+    border-left: 4px solid var(--amber);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  .warn-banner.success { background: var(--green-soft); color: var(--green-ink); border-left-color: var(--green); }
+  .warn-banner strong { font-weight: 800; }
+
+  /* ============ 2026 PURE TAB ============ */
+  .pure-hero {
+    background: linear-gradient(135deg, #0a2540 0%, #1b3a5e 50%, #2d5288 100%);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px;
+    box-shadow: 0 8px 22px rgba(10,37,64,0.18);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .pure-hero:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(10,37,64,0.25); }
+  .pure-hero::after {
+    content: '';
+    position: absolute; right: -60px; top: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(212,175,55,0.20) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .pure-hero-left { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .pure-eyebrow {
+    font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .pure-title {
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.4px;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .pure-sub {
+    font-size: 12.5px; color: rgba(255,255,255,0.78);
+    line-height: 1.5; max-width: 520px;
+  }
+  .pure-sub strong { color: #f5d77e; font-weight: 700; }
+  .pure-hero-right {
+    text-align: right;
+    position: relative; z-index: 1;
+    flex-shrink: 0;
+  }
+  .pure-num {
+    font-size: 44px; font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .pure-num-lbl {
+    font-size: 11px; font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.6px; text-transform: uppercase;
+    margin-top: 4px;
+  }
+  @media (max-width: 600px) {
+    .pure-hero { flex-direction: column; align-items: flex-start; padding: 18px; }
+    .pure-hero-right { text-align: left; }
+    .pure-num { font-size: 36px; }
+  }
+
+  .pure-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .pure-tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    transition: all 0.18s;
+    position: relative;
+  }
+  .pure-tile:hover {
+    border-color: rgba(10,37,64,0.20);
+    box-shadow: 0 4px 14px rgba(10,37,64,0.08);
+    transform: translateY(-1px);
+  }
+  .pure-tile.is-couns {
+    border-left: 3px solid var(--cyan);
+    background: linear-gradient(90deg, rgba(8,145,178,0.04) 0%, var(--card) 50%);
+  }
+  .pure-tile-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px dashed rgba(10,37,64,0.10);
+  }
+  .pure-tile-name {
+    font-size: 13.5px; font-weight: 700;
+    color: var(--navy); letter-spacing: -0.2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    flex: 1; min-width: 0;
+  }
+  .pure-branch {
+    font-size: 10.5px; font-weight: 500;
+    color: var(--muted);
+  }
+  .pure-tile-total {
+    background: var(--navy); color: #fff;
+    font-size: 13px; font-weight: 800;
+    padding: 3px 11px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .pure-tile.is-couns .pure-tile-total {
+    background: var(--cyan);
+  }
+  .pure-tile-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .pure-stat {
+    text-align: center;
+    padding: 7px 4px;
+    border-radius: 7px;
+    background: var(--bg);
+    transition: background 0.15s;
+  }
+  .pure-stat:hover { background: #eef2f6; }
+  .pure-stat .v {
+    font-size: 15px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .pure-stat .l {
+    font-size: 9px; font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-top: 4px;
+  }
+
+  /* ============ SIDE PANEL (premium drilldown) ============ */
+  .side-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(10,37,64,0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 900;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
+  .side-backdrop.open { opacity: 1; visibility: visible; }
+  .side-panel {
+    position: fixed; right: 0; top: 0; bottom: 0;
+    width: 38%; min-width: 520px; max-width: 780px;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 60px);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex; flex-direction: column;
+    box-shadow: -16px 0 50px rgba(10,37,64,0.18), -2px 0 0 rgba(10,37,64,0.06);
+    border-left: 1px solid rgba(10,37,64,0.08);
+  }
+  .side-panel.open { transform: translateX(0); }
+  @media (max-width: 900px) {
+    .side-panel { width: 100%; min-width: 0; max-width: none; border-left: none; }
+  }
+
+  /* HEADER */
+  .side-head {
+    padding: 18px 22px 16px;
+    background: linear-gradient(135deg, #0a2540 0%, #133b66 100%);
+    color: #fff;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .side-head::before {
+    content: '';
+    position: absolute; right: -40px; top: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(212,175,55,0.20) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .side-head-inner { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .side-eyebrow {
+    font-size: 10.5px; font-weight: 700;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .side-title {
+    font-size: 18px; font-weight: 800;
+    color: #fff; letter-spacing: -0.4px;
+    line-height: 1.25;
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .side-title-count {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(212,175,55,0.18);
+    color: #f5d77e;
+    font-size: 12px; font-weight: 800;
+    padding: 3px 10px; border-radius: 999px;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(212,175,55,0.3);
+  }
+  .side-close {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 17px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .side-close:hover {
+    background: rgba(255,255,255,0.18);
+    transform: rotate(90deg);
+  }
+
+  /* TOOLBAR */
+  .side-toolbar {
+    padding: 14px 20px;
+    background: rgba(248,250,252,0.95);
+    border-bottom: 1px solid rgba(10,37,64,0.07);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .side-search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .side-search {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1.5px solid rgba(10,37,64,0.10);
+    border-radius: 10px;
+    font-size: 13px;
+    background: #fff;
+    transition: all 0.18s;
+    font-family: inherit;
+  }
+  .side-search:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 4px rgba(10,37,64,0.08);
+  }
+  .side-search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 14px; pointer-events: none;
+  }
+  .side-filter {
+    padding: 9px 28px 9px 12px;
+    border: 1.5px solid rgba(10,37,64,0.10);
+    border-radius: 10px;
+    font-size: 12.5px; font-weight: 600;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: inherit;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230a2540' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  .side-filter:hover { border-color: rgba(10,37,64,0.25); }
+  .side-filter:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 4px rgba(10,37,64,0.08);
+  }
+  .side-dl-btn {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 12.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.18s;
+    box-shadow: 0 2px 8px rgba(22,163,74,0.25);
+  }
+  .side-dl-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(22,163,74,0.35);
+  }
+
+  /* BODY */
+  .side-body {
+    flex: 1;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #f8fafc;
+  }
+  .side-cards {
+    padding: 12px 16px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  /* LEAD CARDS */
+  .lead-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(10,37,64,0.07);
+    box-shadow: 0 1px 3px rgba(10,37,64,0.04);
+    transition: all 0.18s;
+    position: relative;
+  }
+  .lead-card:hover {
+    border-color: rgba(10,37,64,0.18);
+    box-shadow: 0 4px 14px rgba(10,37,64,0.08);
+    transform: translateY(-1px);
+  }
+  .lead-card.missed { border-left: 3px solid var(--red); }
+  .lead-card.admitted {
+    border-left: 3px solid var(--green);
+    background: linear-gradient(90deg, rgba(22,163,74,0.04) 0%, #fff 50%);
+  }
+  .lead-card.counselled { border-left: 3px solid var(--cyan); }
+  .lead-card.dustbin { border-left: 3px solid var(--amber); opacity: 0.85; }
+
+  .lc-row-1 {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .lc-name-block { flex: 1; min-width: 0; }
+  .lc-name {
+    font-size: 15px; font-weight: 800;
+    color: var(--navy); letter-spacing: -0.2px;
+    margin-bottom: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .lc-meta {
+    font-size: 11.5px; color: var(--muted);
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .lc-meta span { white-space: nowrap; }
+  .lc-pills {
+    display: flex; flex-direction: column; gap: 4px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+  .lc-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px; font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  .lc-pill.missed { background: var(--red-soft); color: var(--red-ink); }
+  .lc-pill.adm    { background: var(--green-soft); color: var(--green-ink); }
+  .lc-pill.couns  { background: var(--blue-soft); color: var(--blue-ink); }
+  .lc-pill.dust   { background: var(--amber-soft); color: var(--amber-ink); }
+  .lc-pill.open   { background: #eef1f5; color: var(--muted); }
+
+  .lc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 16px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .lc-field { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .lc-label {
+    font-size: 9.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700;
+  }
+  .lc-value {
+    font-size: 12.5px; font-weight: 600;
+    color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .lc-value a { color: var(--blue); text-decoration: none; }
+  .lc-value.strong { color: var(--navy); font-weight: 700; }
+
+  .lc-comment {
+    background: #f8fafc;
+    border-left: 3px solid rgba(10,37,64,0.15);
+    padding: 8px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px; color: var(--text);
+    font-style: italic;
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+  .lc-comment-meta {
+    display: block; margin-top: 4px;
+    font-size: 10.5px; color: var(--muted);
+    font-style: normal; font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .lc-actions {
+    display: flex; gap: 6px; margin-top: 10px;
+    border-top: 1px dashed rgba(10,37,64,0.08);
+    padding-top: 10px;
+  }
+  .lc-act {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11.5px; font-weight: 700;
+    text-align: center;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+  .lc-act.call { background: var(--blue-soft); color: var(--blue-ink); }
+  .lc-act.call:hover { background: var(--blue); color: #fff; }
+  .lc-act.wa { background: var(--green-soft); color: var(--green-ink); }
+  .lc-act.wa:hover { background: var(--green); color: #fff; }
+  .lc-idx {
+    position: absolute; top: -6px; left: -6px;
+    background: var(--navy); color: #fff;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 800;
+    box-shadow: 0 2px 6px rgba(10,37,64,0.25);
+  }
+
+  /* Empty state */
+  .side-empty {
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .side-empty .em {
+    display: block;
+    font-size: 56px;
+    margin-bottom: 16px;
+    opacity: 0.35;
+  }
+  .side-empty .title {
+    font-size: 16px; font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .side-empty .sub { font-size: 12.5px; color: var(--muted); }
+
+  .lc-footer {
+    text-align: center;
+    padding: 16px 20px 24px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .lc-footer strong { color: var(--navy); font-weight: 800; }
+
+  /* As-of pill */
+  .as-of-pill {
+    background: linear-gradient(135deg, var(--blue-soft) 0%, #dde7f6 100%);
+    color: var(--blue-ink);
+    font-size: 12px; font-weight: 600;
+    padding: 8px 14px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(37,99,235,0.18);
+    box-shadow: 0 1px 3px rgba(37,99,235,0.08);
+  }
+  .as-of-pill strong { font-weight: 800; color: var(--navy); }
+
+    /* ============ MODAL ============ */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(10,37,64,0.5);
+    z-index: 1000;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 700px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+  }
+  .modal {
+    background: var(--card);
+    width: 100%;
+    max-width: 720px;
+    max-height: 92vh;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    animation: modalUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 -8px 30px rgba(10,37,64,0.12);
+  }
+  @media (min-width: 700px) {
+    .modal { border-radius: var(--r-xl); animation: modalIn 0.18s ease-out; }
+  }
+  @keyframes modalUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes modalIn { from { transform: scale(0.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-head {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    position: sticky; top: 0; z-index: 1;
+  }
+  .modal-title { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+  .modal-close {
+    width: 32px; height: 32px;
+    background: var(--bg);
+    border-radius: var(--r-md);
+    color: var(--text);
+    font-size: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: #eef1f5; }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-body-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .modal-body-bar .count { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .modal-dl-btn {
+    background: var(--green); color: #fff;
+    padding: 8px 14px;
+    border-radius: var(--r-md);
+    font-size: 12.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s, transform 0.05s;
+  }
+  .modal-dl-btn:hover { background: #15803d; }
+  .modal-dl-btn:active { transform: translateY(1px); }
+
+  /* ============ LEAD MINI ============ */
+  .lead-list { display: flex; flex-direction: column; gap: 8px; }
+  .lead-mini {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px;
+    font-size: 12.5px;
+    transition: border-color 0.15s;
+  }
+  .lead-mini:hover { border-color: var(--border-strong); }
+  .lead-mini.success { border-left: 3px solid var(--green); }
+  .lead-mini.warn { border-left: 3px solid var(--amber); }
+  .lead-mini-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 6px;
+  }
+  .lead-mini-name { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .lead-mini-pill {
+    font-size: 9.5px; font-weight: 800;
+    padding: 2px 7px; border-radius: var(--r-pill);
+    text-transform: uppercase; letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .lt-hot { background: #ffe8e0; color: #b91c1c; }
+  .lt-prospect { background: var(--blue-soft); color: var(--blue-ink); }
+  .lt-cold { background: #e5e9ef; color: #4b5563; }
+  .lt-wrong { background: var(--amber-soft); color: var(--amber-ink); }
+  .lt-unspecified { background: var(--bg); color: var(--muted); }
+  .lead-info {
+    display: flex; flex-wrap: wrap; gap: 4px 12px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .lead-info span { display: inline-flex; align-items: center; gap: 3px; }
+  .lead-info strong { color: var(--text); font-weight: 700; }
+  .lead-info .sep { padding-top: 6px; margin-top: 6px; border-top: 1px dashed var(--border); width: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .lead-comment {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fafbfc;
+    border-radius: var(--r-md);
+    border-left: 3px solid var(--border-strong);
+    font-style: italic;
+    color: var(--text);
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .lead-actions {
+    margin-top: 10px;
+    display: flex; gap: 6px;
+  }
+  .lead-action {
+    padding: 5px 10px;
+    border-radius: var(--r-md);
+    font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .act-call { background: var(--blue-soft); color: var(--blue-ink); }
+  .act-call:hover { background: #bfdbfe; }
+  .act-wa { background: var(--green-soft); color: var(--green-ink); }
+  .act-wa:hover { background: #a7f3d0; }
+
+  /* ============ LOGIN STATE ============ */
+  .loading-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted);
+  }
+  .loading-spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ============ FLASH TOAST ============ */
+  .flash {
+    position: fixed; top: 14px;
+    left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff;
+    padding: 11px 18px;
+    border-radius: var(--r-md);
+    font-size: 12.5px; font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    z-index: 2000;
+    display: none;
+    animation: flashIn 0.25s ease-out;
+  }
+  .flash.show { display: block; }
+  @keyframes flashIn { from { transform: translate(-50%, -20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+  /* ============ HELPERS ============ */
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hide { display: none !important; }
+  .text-muted { color: var(--muted); }
+  .text-right { text-align: right; }
+  .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+
+  /* Tab content fade-in */
+  .tab-pane { display: none; animation: fadeIn 0.18s ease-out; }
+  .tab-pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ============ TELECALLER DETAIL VIEW (sectioned modal) ============ */
+  .tc-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 600px) { .tc-summary-bar { grid-template-columns: repeat(4, 1fr); } }
+  .tc-summary-stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .tc-summary-stat .v { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .tc-summary-stat .l { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; margin-top: 5px; }
+  .tc-summary-stat.critical .v { color: var(--red); }
+  .tc-summary-stat.warning .v { color: var(--amber); }
+  .tc-summary-stat.success .v { color: var(--green); }
+  .tc-summary-stat.info .v { color: var(--cyan); }
+
+  .tc-section-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: var(--r-md);
+    overflow-x: auto;
+  }
+  .tc-section-tab {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: var(--r-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tc-section-tab:hover:not(.active) { background: #eef1f5; color: var(--text); }
+  .tc-section-tab.active { background: var(--card); color: var(--navy); font-weight: 800; box-shadow: var(--shadow-xs); }
+  .tc-section-tab .badge {
+    background: var(--navy); color: #fff;
+    font-size: 10px; font-weight: 800;
+    padding: 1px 7px; border-radius: var(--r-pill);
+    font-variant-numeric: tabular-nums;
+  }
+  .tc-section-tab.active .badge { background: var(--gold); color: var(--navy); }
+  .tc-section-tab.critical .badge { background: var(--red); color: #fff; }
+  .tc-section-tab.warning .badge { background: var(--amber); color: #fff; }
+
+  .tc-section-desc {
+    font-size: 11.5px; color: var(--muted);
+    background: #fafbfc;
+    border-left: 3px solid var(--border-strong);
+    padding: 8px 12px;
+    border-radius: 0 var(--r-md) var(--r-md) 0;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .tc-pane { display: none; }
+  .tc-pane.active { display: block; }
+
+  /* "Days since" badge in lead-mini */
+  .days-badge {
+    background: var(--red-soft); color: var(--red-ink);
+    font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: var(--r-pill);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .days-badge.warn { background: var(--amber-soft); color: var(--amber-ink); }
+  .days-badge.ok { background: var(--green-soft); color: var(--green-ink); }
+  .days-badge.never { background: #e5e9ef; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-title">
+    <span class="logo">📋</span>
+    <span>ABS CRM</span>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <span class="user-badge" id="userBadge">—</span>
+    <button class="icon-btn" id="uploadBtn" title="Upload JSON" onclick="openUpload()">📤</button>
+    <button class="icon-btn" id="adminBtn" title="Admin" onclick="location.href='admin.html'" style="display:none;">👤</button>
+    <button class="icon-btn" title="Refresh" onclick="location.reload()">🔄</button>
+    <button class="icon-btn" title="Logout" onclick="doLogout()">🚪</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <div id="loadingState" class="loading-state">
+    <div class="loading-spinner"></div>
+    <div>Loading dashboard…</div>
+  </div>
+
+  <div id="errorState" class="hide">
+    <div class="state-banner error">
+      <div class="icon">⚠️</div>
+      <h3>Could not load data</h3>
+      <p id="errorMessage">—</p>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hide">
+
+    <!-- AS-OF date indicator -->
+    <div id="asOfBar"></div>
+
+    <!-- KPI HERO -->
+    <div class="kpi-hero" id="kpiHero"></div>
+
+    <!-- TABS -->
+    <div class="tabs-wrap">
+      <div class="tabs-wrap-inner">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="overview" onclick="switchTab('overview')">📊 Overview</button>
+          <button class="tab" data-tab="telecallers" onclick="switchTab('telecallers')">📞 Telecallers</button>
+          <button class="tab" data-tab="branches" onclick="switchTab('branches')">🏢 Branches</button>
+          <button class="tab" data-tab="dustbin" onclick="switchTab('dustbin')">🗑️ Dustbin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB PANES -->
+    <div class="tab-pane active" id="pane-overview"></div>
+    <div class="tab-pane" id="pane-telecallers"></div>
+    <div class="tab-pane" id="pane-branches"></div>
+    <div class="tab-pane" id="pane-dustbin"></div>
+
+  </div>
+</main>
+
+<!-- Drilldown modal (legacy, still used for telecaller sectioned view) -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalIfBackdrop(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">—</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- SIDE PANEL — premium drilldown (slides from right) -->
+<div class="side-backdrop" id="sideBackdrop" onclick="closeSidePanel()"></div>
+<div class="side-panel" id="sidePanel">
+  <div class="side-head">
+    <div class="side-head-inner">
+      <div class="side-eyebrow" id="sideEyebrow">📋 Lead details</div>
+      <div class="side-title" id="sideTitle">—</div>
+      <span class="side-title-count" id="sideTitleCount">0 leads</span>
+    </div>
+    <button class="side-close" onclick="closeSidePanel()" aria-label="Close">✕</button>
+  </div>
+  <div class="side-toolbar">
+    <div class="side-search-wrap">
+      <span class="side-search-icon">🔍</span>
+      <input class="side-search" id="sideSearch" placeholder="Search name, phone, course, comment…" oninput="sideRender()">
+    </div>
+    <select class="side-filter" id="sideFilterStatus" onchange="sideRender()">
+      <option value="">All</option>
+      <option value="admitted">🎓 Admitted</option>
+      <option value="counselled">💬 Counselled</option>
+      <option value="missed">⏰ Missed</option>
+      <option value="dustbin">🗑 Dustbin</option>
+      <option value="open">📋 Open only</option>
+    </select>
+    <button class="side-dl-btn" onclick="sideDownload()">📊 Excel</button>
+  </div>
+  <div class="side-body" id="sideBody"></div>
+</div>
+
+<!-- Flash toast -->
+<div class="flash" id="flash"></div>
+
+<script>
+'use strict';
+
+// ================================================================
+// API CONFIG — Cloudflare Pages Function backed by KV (no Supabase)
+// ================================================================
+const API = '/api';
+
+// ================================================================
+// AUTH GATE
+// ================================================================
+(function checkAuth() {
+  if (window.IS_PREVIEW) {
+    window.CURRENT_USER = { name: 'Preview Mode', email: 'preview@abs.com', role: 'admin' };
+    return;
+  }
+  const s = localStorage.getItem('abs_user') || sessionStorage.getItem('abs_user');
+  if (!s) { window.location.replace('login.html'); return; }
+  try {
+    const u = JSON.parse(s);
+    if (!u.email) throw new Error();
+    window.CURRENT_USER = u;
+  } catch {
+    localStorage.removeItem('abs_user');
+    sessionStorage.removeItem('abs_user');
+    window.location.replace('login.html');
+  }
+})();
+function doLogout() {
+  localStorage.removeItem('abs_user');
+  sessionStorage.removeItem('abs_user');
+  window.location.replace('login.html');
+}
+
+// ================================================================
+// CONSTANTS — NAME MAPS, EXCLUSIONS, BRANCH MAPPING
+// ================================================================
+const REPORT_YEAR = 2026;
+const STALE_DAYS = 5;
+const LEAD_TYPES = ['HOT', 'PROSPECT', 'COLD', 'WRONG ENQUIRY', 'UNSPECIFIED'];
+
+// Telecallers — raw email/identifier → display name
+const TELECALLER_MAP = {
+  'priyanshuyadav8904@gmail.com': 'Priyanshu Yadav',
+  'foramtank': 'Foram Tank', 'tankforam21@gmail.com': 'Foram Tank',
+  'baby.saraba79@gmail.com': 'Saraba',
+  'satyam tiwari': 'Satyam Tiwari', 'satyamtiwari8089@gmail.com': 'Satyam Tiwari',
+  'mishrashriya1010@gmail.com': 'Shriya Mishra',
+  'darshanadev84@gmail.com': 'Darshana',
+  'sharmakomal2038@gmail.com': 'Komal Sharma',
+  'madhusmitha2426@gmail.com': 'Madhu Smitha',
+  'sourabh474@gmail.com': 'Sourabh',
+  'savitamehta123v@gmail.com': 'Savita Mehta',
+  'shashiprajapati1226@gmail.com': 'Shashi Prajapati',
+  'ksakore45@gmail.com': 'Sakore',
+  'shaheed03.ns@gmail.com': 'Shaheed',
+  'antrikachauhan013@gmail.com': 'Antrika Chauhan',
+  'jyotimishrajm278@gmail.com': 'Jyoti',
+  'tiwarivaishali9830@gmail.com': 'Vaishali Tiwari',
+  'rasika malkar': 'Rasika Malkar',
+  'jeenat parween': 'Jeenat Parween',
+  'aishwarya dhanawade': 'Aishwarya Dhanawade', 'aishwaryadhanawade10@gmail.com': 'Aishwarya Dhanawade',
+  'anilkumar879ani@gmail.com': 'Anil Kumar',
+  'rashmibharadwaj97@gmail.com': 'Rashmi Bharadwaj',
+  'janani nm': 'Janani',
+  'gauravjha9867@gmail.com': 'Gaurav Jha',
+  'arya mishra': 'Arya Mishra',
+  'prathana': 'Prathana Prajapati', 'prathanaprajapati323@gmail.com': 'Prathana Prajapati',
+  'siddhi mishra': 'Siddhi Mishra', 'siddhikmishra579@gmail.com': 'Siddhi Mishra',
+  'palak tailor': 'Palak Tailor', 'palaktailor31@gmail.com': 'Palak Tailor',
+};
+
+// Counsellors — raw email → display name + branch
+const COUNSELLOR_MAP = {
+  'manojmankind26@gmail.com': 'Manoj Sir',
+  'jaiswalmukesh332@gmail.com': 'Mukesh Sir',
+  'alpanajalui443@gmail.com': 'Alpana Maam',
+  'kurlaveeresh1611@gmail.com': 'Veeresh Seeta',
+  'veereshseeta18@gmail.com': 'Jitesh Sir',
+  'prajaktahule92@gmail.com': 'Prajakta Hule',
+};
+const COUNSELLOR_BRANCH = {
+  'Manoj Sir': 'Nalasopara',
+  'Alpana Maam': 'Bhayandar',
+  'Jitesh Sir': 'Malad',
+  'Prajakta Hule': 'Andheri',
+  'Veeresh Seeta': 'Kurla',
+  'Mukesh Sir': 'Thane',
+  'Shivam Singh': 'Bangalore (NIP)',
+};
+
+const TELECALLER_ORDER = Object.values(TELECALLER_MAP).filter((v, i, a) => a.indexOf(v) === i);
+const COUNSELLOR_ORDER = Object.values(COUNSELLOR_MAP).filter((v, i, a) => a.indexOf(v) === i);
+
+// Excluded test/admin accounts (never count in metrics)
+const EXCLUDED_TC_PATTERNS = ['test', 'vishakha', 'manisha919', 'sakore45', 'gaurav', 'priyanshu', 'isnaz', 'deepalimalaye', 'hzoya', 'sy989', 'caller@'];
+function isExcludedTc(raw) {
+  if (!raw) return true;
+  const k = String(raw).trim().toLowerCase();
+  if (!k || k === 'test') return true;
+  return EXCLUDED_TC_PATTERNS.some(p => k.includes(p));
+}
+// Caller exclusion list from user memory: Vishakha, Sakore, Pooja Mehroliya, Gaurav Jha, Priyanshu Yadav, Test, Isnaz Parveen
+const EXCLUDED_DISPLAY_NAMES = new Set(['Vishakha', 'Sakore', 'Pooja Mehroliya', 'Gaurav Jha', 'Priyanshu Yadav', 'Test', 'Isnaz Parveen']);
+
+// Area normalization
+const AREA_ALIASES = {
+  'nallasopara': 'Nalasopara', 'nalasopara': 'Nalasopara', 'nala sopara': 'Nalasopara', 'nalsopara': 'Nalasopara',
+  'bhayander': 'Bhayandar', 'bhayandar': 'Bhayandar', 'bhayender': 'Bhayandar',
+  'virar': 'Virar', 'vasai': 'Vasai',
+  'mira road': 'Mira Road', 'miraroad': 'Mira Road', 'meera road': 'Mira Road',
+  'andheri east': 'Andheri East', 'andheri west': 'Andheri West', 'andheri': 'Andheri',
+  'borivali': 'Borivali', 'kandivali': 'Kandivali',
+  'malad east': 'Malad East', 'malad west': 'Malad West', 'malad': 'Malad',
+  'goregaon': 'Goregaon',
+  'thane': 'Thane', 'thane west': 'Thane West', 'thane east': 'Thane East',
+  'kurla': 'Kurla', 'kurla west': 'Kurla West', 'kurla east': 'Kurla East',
+  'ghatkopar': 'Ghatkopar',
+  'dadar': 'Dadar', 'bandra': 'Bandra',
+  'mumbai': 'Mumbai', 'mumbra': 'Mumbra',
+};
+function normalizeArea(raw) {
+  if (!raw) return '';
+  const t = String(raw).trim();
+  if (!t || t === '0' || t === '-' || /^(null|undefined|n\/?a)$/i.test(t)) return '';
+  const key = t.toLowerCase().replace(/\s+/g, ' ').replace(/[._-]/g, ' ').trim();
+  if (AREA_ALIASES[key]) return AREA_ALIASES[key];
+  return t.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+function normalizeCourse(raw) {
+  if (!raw) return '';
+  const t = String(raw).trim();
+  if (!t || t === '0' || t === '-' || /^(null|undefined|n\/?a|na)$/i.test(t)) return '';
+  return t.toUpperCase();
+}
+
+// Phone normalization for dedupe (strip non-digits, last 10)
+function normalizePhone(raw) {
+  if (!raw) return '';
+  const d = String(raw).replace(/\D/g, '');
+  return d.length >= 10 ? d.slice(-10) : d;
+}
+</script>
+<script>
+// ================================================================
+// UTILITIES — date parsing, escaping, formatting
+// ================================================================
+function parseDt(s) {
+  if (!s) return null;
+  if (s instanceof Date) return isNaN(s) ? null : s;
+  // Handle "DD/MM/YYYY, HH:MM" or "DD-MM-YYYY HH:MM" or ISO
+  let m = String(s).trim().match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})[,\s]*(\d{1,2})?:?(\d{2})?/);
+  if (m) {
+    const dt = new Date(+m[3], +m[2]-1, +m[1], +(m[4]||0), +(m[5]||0));
+    return isNaN(dt) ? null : dt;
+  }
+  const dt = new Date(s);
+  return isNaN(dt) ? null : dt;
+}
+function dayDiff(a, b) {
+  if (!a || !b) return 0;
+  const ms = a.getTime() - b.getTime();
+  return Math.round(ms / 86400000);
+}
+function fmtDate(dt) {
+  if (!dt) return '—';
+  if (typeof dt === 'string') dt = parseDt(dt);
+  if (!dt || isNaN(dt)) return '—';
+  const d = String(dt.getDate()).padStart(2, '0');
+  const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()];
+  return d + ' ' + m + ' ' + dt.getFullYear();
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function fmt(n) { return (n == null ? 0 : n).toLocaleString('en-IN'); }
+function flash(msg, ms) {
+  const el = document.getElementById('flash');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__flashT);
+  window.__flashT = setTimeout(() => el.classList.remove('show'), ms || 3000);
+}
+
+// ================================================================
+// LEAD-LEVEL HELPERS
+// ================================================================
+function isCreatedIn(L, year) {
+  const dt = parseDt(L.dateTime);
+  return dt && dt.getFullYear() === year;
+}
+function isScheduledIn(L, year) {
+  const dt = parseDt(L.scheduledDateTime);
+  return dt && dt.getFullYear() === year;
+}
+function isInYear(L, year) {
+  return isCreatedIn(L, year) || isScheduledIn(L, year);
+}
+// Get latest substantive comment (not blank, not just dots)
+function latestSubst(L) {
+  const cs = L.comments || [];
+  for (let i = cs.length - 1; i >= 0; i--) {
+    const c = cs[i];
+    const cType = (c.commentType || c.type || '').trim();
+    const cText = (c.comment || c.text || '').trim();
+    // Substantive = has commentType OR comment with ≥4 chars (not just dots)
+    if (cType || (cText.length >= 4 && !/^\.+$/.test(cText))) {
+      return parseDt(c.dateTime || c.date) || null;
+    }
+  }
+  return null;
+}
+function latestAnyComment(L) {
+  const cs = L.comments || [];
+  for (let i = cs.length - 1; i >= 0; i--) {
+    const c = cs[i];
+    const cType = (c.commentType || c.type || '').trim();
+    const cText = (c.comment || c.text || '').trim();
+    if (cType || cText) {
+      // Display the structured CRM signal — commentType is most informative
+      // Exception: "Others" type → just show comment text
+      let display = '';
+      if (cType && cText) {
+        display = cType.toLowerCase() === 'others' ? cText : (cType + ': ' + cText);
+      } else {
+        display = cType || cText;
+      }
+      return {
+        text: display,
+        type: cType,
+        commentText: cText,
+        date: parseDt(c.dateTime || c.date),
+        by: c.userName || c.addedBy || ''
+      };
+    }
+  }
+  return { text: L.latestRemark || '', date: null, type: '', commentText: '', by: '' };
+}
+
+// ================================================================
+// OWNERSHIP DETECTION
+// ================================================================
+// Status "Assigned to X" / "Assgined to X" (typo intentional) = source of truth.
+// Returns { telecaller, counsellor, transferredAway }
+function detectOwners(L) {
+  const st = (L.status || '').trim();
+  let telecaller = null, counsellor = null, transferredAway = false;
+
+  // Match "Assigned to X" or typo "Assgined to X"
+  const m = st.match(/Ass(?:i|gi)gned\s+to\s+(.+?)(?:\s+by\s+|$)/i);
+  if (m) {
+    const target = m[1].trim();
+    // Find in TELECALLER_MAP/COUNSELLOR_MAP — search by display name (case-insensitive)
+    const targetLow = target.toLowerCase();
+    for (const [k, v] of Object.entries(TELECALLER_MAP)) {
+      if (v.toLowerCase() === targetLow || k.toLowerCase() === targetLow || targetLow.includes(v.toLowerCase()) || v.toLowerCase().includes(targetLow.split(' ')[0])) {
+        telecaller = v; break;
+      }
+    }
+    if (!telecaller) {
+      for (const [k, v] of Object.entries(COUNSELLOR_MAP)) {
+        if (v.toLowerCase() === targetLow || k.toLowerCase() === targetLow || targetLow.includes(v.toLowerCase().split(' ')[0])) {
+          counsellor = v; break;
+        }
+      }
+    }
+    if (!telecaller && !counsellor) transferredAway = true;
+  }
+
+  // Fallback: telecaller/counsellor field directly
+  if (!telecaller) {
+    const tcRaw = (L.telecaller || '').trim().toLowerCase();
+    if (tcRaw && TELECALLER_MAP[tcRaw]) telecaller = TELECALLER_MAP[tcRaw];
+  }
+  if (!counsellor) {
+    const csRaw = (L.counsellor || '').trim().toLowerCase();
+    if (csRaw && COUNSELLOR_MAP[csRaw]) counsellor = COUNSELLOR_MAP[csRaw];
+  }
+
+  return { telecaller, counsellor, transferredAway };
+}
+
+// ================================================================
+// ADMISSION & COUNSELLING DETECTION (comment-aware, event-dated)
+// Counts a conversion when the EVENT (admission / counselling) is dated in
+// `year`, regardless of when the lead was first created. Detection is built
+// from the real CRM signals seen in the data, not a single strict phrase.
+// ================================================================
+const COUNS_PATTERN = /(counsel{1,2}ing\s+(done|complete[d]?)|visited\s+(branch|office|college|campus)|came\s+for\s+counsel|attended\s+counsel|met\s+(the\s+)?counsel|interested\s+after\s+counsel|counsel{1,2}ed)/i;
+
+// Branch inference from a person/branch-head label or counsellor email/name.
+function _branchFromName(name) {
+  const n = (name || '').toLowerCase();
+  if (!n) return null;
+  if (/nalasopara|nallasopara|manoj/.test(n)) return 'Nalasopara';
+  if (/bhayandar|bhayander|alpana/.test(n)) return 'Bhayandar';
+  if (/andheri|prajakta/.test(n)) return 'Andheri';
+  if (/\bthane\b|mukesh/.test(n)) return 'Thane';
+  if (/kurla|veeresh/.test(n)) return 'Kurla';
+  if (/malad|jitesh/.test(n)) return 'Malad';
+  if (/bangalore|\bnip\b|shivam/.test(n)) return 'Bangalore (NIP)';
+  return null;
+}
+const BRANCH_TO_COUNSELLOR = {
+  'Nalasopara': 'Manoj Sir', 'Bhayandar': 'Alpana Maam', 'Andheri': 'Prajakta Hule',
+  'Thane': 'Mukesh Sir', 'Kurla': 'Veeresh Seeta', 'Malad': 'Jitesh Sir',
+  'Bangalore (NIP)': 'Shivam Singh',
+};
+function _resolveName(by) {
+  by = (by || '').trim();
+  if (by && by.includes('@')) {
+    const m = COUNSELLOR_MAP[by.toLowerCase()] || TELECALLER_MAP[by.toLowerCase()];
+    if (m) return m;
+  }
+  return by;
+}
+
+// Phrases that mean the student was admitted ELSEWHERE / not a real ABS admission.
+// Only exclude admissions that clearly happened ELSEWHERE. We deliberately do NOT
+// list hospital/family/parent words: a remark like "father paid the fees" is a real
+// admission, and "hospital admitted" is already excluded because it carries no
+// positive admission signal below.
+const ADM_NEGATE = /(other\s+college|another\s+college|dusr[ei]\s+college|kisi\s+aur\s+college|already\s+(taken|admitted|admission|done))/i;
+const _ADM_PAY = /(\bpaid\b|cash|donation|₹\s*\d|rs\.?\s*\d|\d{3,}\s*(paid|\/-|rupees|rs\b)|amount\s+paid|fee.{0,6}(paid|received))/i;
+// Does a single comment's text indicate a real ABS admission?
+function _commentIsAdmission(txt) {
+  if (!txt) return false;
+  if (ADM_NEGATE.test(txt)) return false;
+  // CRM structured entry: "Admission done by <null|name> with remark: ..."
+  if (/admission\s+done\s+by\b/i.test(txt)) return true;
+  // Explicit admission/adm done or confirmed
+  if (/\b(admission|adm\.?)\s+(done|confirm(ed)?)\b/i.test(txt)) return true;
+  // Documents submitted together with a real payment (order/spacing independent).
+  const _docsSubmitted = /document/i.test(txt) && /submit/i.test(txt);
+  const _seatConfirmed = /seat\s+confirm/i.test(txt);
+  const _paid = _ADM_PAY.test(txt);
+  if (_docsSubmitted && _paid) return true;
+  // Seat confirmed together with money or documents.
+  if (_seatConfirmed && (_paid || _docsSubmitted)) return true;
+  // Fees paid/received in an admission/seat/document context.
+  if (/fee.{0,6}(paid|received)/i.test(txt) && /(seat|admission|document|confirm|join)/i.test(txt)) return true;
+  return false;
+}
+// Admission EVENT in `year`. Returns {done, by, branch, date, source}.
+function detectAdmission(L, year) {
+  const comments = Array.isArray(L.comments) ? L.comments : [];
+  for (let i = comments.length - 1; i >= 0; i--) {
+    const c = comments[i];
+    const cm = (c.comment || c.text || c.note || '').trim();
+    if (!_commentIsAdmission(cm)) continue;
+    const cdt = parseDt(c.dateTime || c.date);
+    if (!cdt || cdt.getFullYear() !== year) continue;
+    const rawBy = (c.userName || c.addedBy || c.by || '').trim();
+    const branch = _branchFromName(rawBy) || _branchFromName(L.counsellor) || _branchFromName(L.manager) || null;
+    return { done: true, by: _resolveName(rawBy), branch, source: 'comment', date: cdt };
+  }
+  // seatConfirmed flag set by a branch head — count it (year via schedule/created date).
+  if (L.seatConfirmed === true) {
+    const d = parseDt(L.scheduledDateTime) || parseDt(L.dateTime);
+    if (d && d.getFullYear() === year) {
+      const branch = _branchFromName(L.counsellor) || _branchFromName(L.manager) || null;
+      return { done: true, by: '', branch, source: 'seatConfirmed', date: d };
+    }
+  }
+  return { done: false };
+}
+// Counselling EVENT in `year`. Returns {done, by, branch, date, source}.
+function detectCounselling(L, year) {
+  const comments = Array.isArray(L.comments) ? L.comments : [];
+  for (let i = comments.length - 1; i >= 0; i--) {
+    const c = comments[i];
+    const cType = (c.commentType || c.type || '').trim();
+    const cText = (c.comment || c.text || c.note || '').trim();
+    const combined = (cType + ' ' + cText).trim();
+    if (!combined) continue;
+    if (COUNS_PATTERN.test(combined) || /visited|walk\s*in|attended|demo\s+done/i.test(cType)) {
+      const cdt = parseDt(c.dateTime || c.date);
+      if (!cdt || cdt.getFullYear() !== year) continue;
+      const rawBy = (c.userName || c.addedBy || c.by || '').trim();
+      const branch = _branchFromName(rawBy) || _branchFromName(L.counsellor) || _branchFromName(L.manager) || null;
+      return { done: true, by: _resolveName(rawBy) || detectOwners(L).counsellor || detectOwners(L).telecaller, branch, source: 'comment', date: cdt };
+    }
+  }
+  // Structured counsellingCount flag — accept as a `year` counselling only if the
+  // lead is scheduled in `year` (i.e. it belongs to this cycle).
+  if ((L.counsellingCount || 0) >= 1 && isScheduledIn(L, year)) {
+    const o = detectOwners(L);
+    const branch = _branchFromName(L.counsellor) || _branchFromName(L.manager) || (o.counsellor ? _branchFromName(o.counsellor) : null) || null;
+    return { done: true, by: o.counsellor || o.telecaller, branch, source: 'flag', date: parseDt(L.lastUpdate || L.scheduledDateTime || L.dateTime) };
+  }
+  return { done: false };
+}
+
+// ================================================================
+// TWO-WAY CONVERSATION DETECTION
+// CRM uses structured commentType field — real source of truth.
+// "Call not received" / "Not Reachable" / "Call Busy" = NO talk.
+// "Full Interested" / "Will visit X branch" / etc. = REAL talk happened.
+// ================================================================
+// Exact-match commentType values that are clear NO-TALK signals
+const NO_TALK_TYPES = new Set([
+  'call not received', 'not received', 'not reachable', 'not reachable/switch off',
+  'switch off', 'switched off', 'call busy', 'busy', 'busy now call me later',
+  'no response', 'no answer', 'ringing', 'unreachable', 'not available',
+  'invalid number', 'wrong number', 'will call later', 'will call back',
+  'tried calling', 'attempted', 'cnr'
+]);
+// Patterns matching commentType for NO-TALK (flexible)
+const NO_TALK_PATTERN = /^(call\s+not\s+received|not\s+reachable|switch(ed)?\s+off|call\s+busy|busy(\s+now)?|no\s+(response|answer)|ringing|unreachable|not\s+available|invalid\s+number|wrong\s+number)/i;
+
+// Patterns matching commentType for REAL TALK
+const REAL_TALK_PATTERN = /(interested|visit\s+|will\s+visit|will\s+come|will\s+join|will\s+pay|will\s+take|joined|enrolled|attended|visited|admitted|admission|counsel|fee\s+paid|fee\s+received|seat\s+confirmed|already\s+taken|next\s+year|waiting\s+for|competition|wants?\s+college|looking\s+for|below\s+12|fees?\s+issue|document\s+issue|wrong\s+enquiry|not\s+interested|kolkata|kannada|hindi|english\s+only|paid|document\s+(received|verified)|walk\s*in|demo|discussed|talked|spoke|confirmed|decided|came|reached)/i;
+
+// Free-text patterns for "Others" or unclassified commentType — read the `comment` field
+const FREE_TEXT_POSITIVE = /\b(on\s+(the\s+)?way|coming|came|reached|will\s+come|will\s+visit|interested|spoke|talked|discussed|said|told|wants?|asked|confirmed|agreed|decided|joined|visiting|visited|enrolled|admission|counsel|fee|payment|document|demo|attended|parent|father|mother|family|budget|scholarship)\b/i;
+const FREE_TEXT_NEGATIVE = /\b(call\s+not\s+received|not\s+received|not\s+reachable|switched?\s+off|busy|no\s+answer|no\s+response|ringing|unreachable|will\s+(call|try)\s+(later|again)|tried\s+calling)\b/i;
+
+function classifyComment(c) {
+  // Returns 'positive' (real two-way talk), 'negative' (no talk), or 'neutral' (unclear)
+  const cType = (c.commentType || c.type || '').trim();
+  const cText = (c.comment || c.text || c.note || '').trim();
+  if (cType) {
+    const ctLow = cType.toLowerCase();
+    // Exact match negative
+    if (NO_TALK_TYPES.has(ctLow)) return 'negative';
+    // Pattern match negative
+    if (NO_TALK_PATTERN.test(cType)) return 'negative';
+    // Pattern match positive (catches "Full Interested", "Will visit X", "Not Interested at All", etc.)
+    if (REAL_TALK_PATTERN.test(cType)) return 'positive';
+    // commentType is "Others" or unrecognized — fall through to check comment text
+  }
+  // Examine free text in comment field
+  if (cText && cText.length >= 2 && !/^\.+$/.test(cText)) {
+    if (FREE_TEXT_NEGATIVE.test(cText) && !FREE_TEXT_POSITIVE.test(cText)) return 'negative';
+    if (FREE_TEXT_POSITIVE.test(cText)) return 'positive';
+    // Long descriptive comment without negative markers = likely real talk
+    if (cText.length >= 25 && !FREE_TEXT_NEGATIVE.test(cText)) return 'positive';
+  }
+  return 'neutral';
+}
+
+function detectLastTwoWayConversation(L) {
+  const comments = Array.isArray(L.comments) ? L.comments : [];
+  for (let i = comments.length - 1; i >= 0; i--) {
+    const c = comments[i];
+    const cls = classifyComment(c);
+    if (cls === 'positive') {
+      const cType = (c.commentType || c.type || '').trim();
+      const cText = (c.comment || c.text || c.note || '').trim();
+      // For "Others" commentType, just show the free text. Otherwise show type+text.
+      let display;
+      if (cType && cText) {
+        display = cType.toLowerCase() === 'others' ? cText : `${cType}: ${cText}`;
+      } else {
+        display = cType || cText || 'Talked';
+      }
+      return {
+        date: parseDt(c.dateTime || c.date),
+        text: display,
+        type: cType,
+        commentText: cText,
+        by: c.userName || c.addedBy || c.by || ''
+      };
+    }
+    // 'negative' and 'neutral' both skipped — keep looking backwards
+  }
+  return null;
+}
+</script>
+<script>
+// ================================================================
+// MAIN DATA PROCESSOR — runs once, builds PROCESSED state
+// ================================================================
+let PROCESSED = null;
+
+function processData(allLeads, today, year) {
+  // -------- STAGE 1: TAG every lead (event-based detection needs the full set) --------
+  for (const L of allLeads) {
+    L._owners = detectOwners(L);
+    L._adm = detectAdmission(L, year);      // admission EVENT dated in `year`
+    L._couns = detectCounselling(L, year);  // counselling EVENT dated in `year`
+    L._lastConvo = detectLastTwoWayConversation(L);
+    L._isDust = (L.manager || '').trim().toLowerCase() === 'dustbin@gmail.com';
+    L._schedHere = isScheduledIn(L, year);
+  }
+
+  // -------- STAGE 2: REPORT SCOPE --------
+  // The "leads" population = anything SCHEDULED in `year` (so 2027-dated schedules
+  // are excluded) PLUS anyone admitted or counselled in `year` (so a real
+  // conversion is never dropped just because its schedule sits in another year or
+  // is missing). Admissions/counselling are then counted by their EVENT date in
+  // `year`, regardless of when the lead was first punched (2024/2025/2026).
+  const leads = allLeads.filter(L => L._schedHere || L._adm.done || L._couns.done);
+
+  // -------- STAGE 3: PHONE DEDUPE — each unique student counts once --------
+  const admByPhone = new Map();
+  const counsByPhone = new Map();
+  for (const L of leads) {
+    const phone = normalizePhone(L.mobileNo) || ('row:' + (L.srNo || L.mobileNo || Math.random()));
+    if (L._adm.done) {
+      const prev = admByPhone.get(phone);
+      const dt = L._adm.date || parseDt(L.lastUpdate) || parseDt(L.dateTime) || new Date(0);
+      if (!prev || (prev.dt || new Date(0)) < dt) admByPhone.set(phone, { L, dt });
+    }
+    if (L._couns.done) {
+      const prev = counsByPhone.get(phone);
+      const dt = L._couns.date || parseDt(L.lastUpdate) || parseDt(L.dateTime) || new Date(0);
+      if (!prev || (prev.dt || new Date(0)) < dt) counsByPhone.set(phone, { L, dt });
+    }
+  }
+  // Tag winners (one lead per unique phone) — drives KPI counts and drilldowns.
+  for (const L of leads) { L._admWin = false; L._counsWin = false; }
+  for (const { L } of admByPhone.values()) { L._admWin = true; }
+  for (const { L } of counsByPhone.values()) { L._counsWin = true; }
+
+  // -------- STAGE 4: DUSTBIN 3-WAY CLASSIFICATION --------
+  const pureDustbin = [];
+  const recoveredAdm = [];
+  const recoveredReact = [];
+  for (const L of leads) {
+    if (!L._isDust) continue;
+    if (L._adm.done) { recoveredAdm.push(L); continue; }
+    const t = L._owners.telecaller, c = L._owners.counsellor;
+    const activelyReassigned = (t && TELECALLER_ORDER.includes(t)) || (c && COUNSELLOR_ORDER.includes(c));
+    if (activelyReassigned) { recoveredReact.push(L); continue; }
+    pureDustbin.push(L);
+  }
+
+  // -------- STAGE 5: OWNERSHIP & BRANCH ATTRIBUTION BUCKETS --------
+  const tele = {}; const couns = {};
+  TELECALLER_ORDER.forEach(n => tele[n] = emptyRec());
+  COUNSELLOR_ORDER.forEach(n => couns[n] = emptyRec());
+  if (!couns['Shivam Singh']) couns['Shivam Singh'] = emptyRec();
+
+  const liveLeads = leads.filter(L => !L._isDust || recoveredReact.includes(L));
+  const staleCutoff = new Date(today.getFullYear(), today.getMonth(), today.getDate() - STALE_DAYS);
+
+  // 5a) Schedule buckets by ownership. Telecaller admission/counselling credit is
+  //     owner-based (a telecaller "owns" the lead they nurtured).
+  for (const L of liveLeads) {
+    const t = L._owners.telecaller, c = L._owners.counsellor;
+    if (t && tele[t]) processInto(tele[t], L, today, staleCutoff);
+    if (c && couns[c]) processInto(couns[c], L, today, staleCutoff);
+  }
+
+  // 5b) Counsellor admission/counselling are credited to the BRANCH that actually
+  //     did them (read from the admission/counselling comment), falling back to the
+  //     owning counsellor. Rebuild those two lists so each branch's numbers match
+  //     reality even when a telecaller owned the lead.
+  function _creditCounsellor(L, info) {
+    const b = info && info.branch;
+    if (b && BRANCH_TO_COUNSELLOR[b] && couns[BRANCH_TO_COUNSELLOR[b]]) return BRANCH_TO_COUNSELLOR[b];
+    const oc = L._owners.counsellor;
+    if (oc && couns[oc]) return oc;
+    return null;
+  }
+  COUNSELLOR_ORDER.concat(['Shivam Singh']).forEach(n => { if (couns[n]) { couns[n].admissionLeads = []; couns[n].counsellingLeads = []; } });
+  for (const { L } of admByPhone.values()) {
+    const cn = _creditCounsellor(L, L._adm);
+    if (cn && couns[cn]) { couns[cn].admissionLeads.push(L); if (!couns[cn].all.includes(L)) couns[cn].all.push(L); }
+  }
+  for (const { L } of counsByPhone.values()) {
+    const cn = _creditCounsellor(L, L._couns);
+    if (cn && couns[cn]) { couns[cn].counsellingLeads.push(L); if (!couns[cn].all.includes(L)) couns[cn].all.push(L); }
+  }
+
+  // -------- STAGE 6: BUILD PERSON STAT ARRAYS --------
+  const teleData = TELECALLER_ORDER
+    .filter(n => !EXCLUDED_DISPLAY_NAMES.has(n))
+    .map(n => ({ name: n, rec: tele[n], stats: computeStats(tele[n], year), section: 'tele' }));
+  const counsData = COUNSELLOR_ORDER.concat(['Shivam Singh'])
+    .filter((v,i,a) => a.indexOf(v) === i)
+    .map(n => ({ name: n, branch: COUNSELLOR_BRANCH[n] || '—', rec: couns[n], stats: computeStats(couns[n], year), section: 'couns' }));
+
+  // -------- STAGE 7: TEAM-WIDE METRICS --------
+  const team = {
+    total_leads: leads.length,
+    fresh: leads.filter(L => isCreatedIn(L, year) && !L._isDust).length,
+    scheduled: leads.filter(L => isScheduledIn(L, year) && !L._isDust).length,
+    today_n: 0, missed: 0, future_stale: 0,
+    counselling: counsByPhone.size,
+    admissions: admByPhone.size,
+    dustbin: pureDustbin.length,
+    recovered: recoveredAdm.length + recoveredReact.length,
+    recovered_admitted: recoveredAdm.length,
+    recovered_reactivated: recoveredReact.length,
+  };
+  // Compute team.missed using UNIFIED function — phone-deduped
+  const missedPhones = new Set();
+  const missedLeadsArr = [];
+  for (const L of leads) {
+    if (!isMissedSchedule(L, today)) continue;
+    const phone = normalizePhone(L.mobileNo);
+    if (phone) {
+      if (missedPhones.has(phone)) continue;
+      missedPhones.add(phone);
+    }
+    missedLeadsArr.push(L);
+  }
+  team.missed = missedLeadsArr.length;
+
+  // Compute today_n and future_stale (separately, only for sanity)
+  for (const L of leads) {
+    if (L._isDust && !recoveredReact.includes(L)) continue;
+    const sdt = parseDt(L.scheduledDateTime);
+    if (!sdt) continue;
+    const dd = dayDiff(sdt, today);
+    if (dd === 0) team.today_n++;
+    else if (dd > 0) {
+      const ls = latestSubst(L);
+      if (!L._adm.done && (!ls || ls < staleCutoff)) team.future_stale++;
+    }
+  }
+
+  // -------- STAGE 8: DISTRIBUTIONS (Top Courses, Areas, Platforms, Lead Types) --------
+  const distCourses = topDist(leads, 'courseInterested', normalizeCourse, 'Unknown Course');
+  const distAreas = topDist(leads, 'area', normalizeArea, 'Unknown Area');
+  const distPlatforms = topDist(leads, 'platform', x => (x||'').trim() || '', 'Other');
+  // Lead types
+  const leadTypeCounts = {};
+  for (const L of leads) {
+    if (L._isDust && !recoveredReact.includes(L)) continue;
+    const lt = (L.leadType || 'UNSPECIFIED').toUpperCase();
+    leadTypeCounts[lt] = (leadTypeCounts[lt] || 0) + 1;
+  }
+
+  // -------- STAGE 9: WEEKLY INFLOW (last 8 weeks) --------
+  const weekly = [];
+  for (let w = 7; w >= 0; w--) {
+    const start = new Date(today); start.setDate(today.getDate() - (w + 1) * 7);
+    const end = new Date(today); end.setDate(today.getDate() - w * 7);
+    const count = leads.filter(L => {
+      const dt = parseDt(L.dateTime);
+      return dt && dt >= start && dt < end;
+    }).length;
+    weekly.push({ label: 'W-' + w, count, start, end });
+  }
+
+  return {
+    today, year, leads, allLeads,
+    team, teleData, counsData,
+    pureDustbin, recoveredAdm, recoveredReact,
+    missedLeads: missedLeadsArr,
+    distCourses, distAreas, distPlatforms, leadTypeCounts,
+    weekly,
+    staleCutoff,
+  };
+}
+
+function emptyRec() {
+  return { all: [], counsellingLeads: [], admissionLeads: [], today: [], missed: [], futureStale: [], future: [], noSched: [] };
+}
+// ================================================================
+// UNIFIED MISSED SCHEDULE FUNCTION — used EVERYWHERE
+// Matches CRM's own count exactly. Trusts CURRENT state, not historical tags.
+// ================================================================
+function isMissedSchedule(L, today) {
+  // 1. Valid scheduled date required
+  const sdt = parseDt(L.scheduledDateTime);
+  if (!sdt || isNaN(sdt)) return false;
+
+  // 2. Date-only comparison (ignore time of day)
+  const schedDay = new Date(sdt.getFullYear(), sdt.getMonth(), sdt.getDate());
+  const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (schedDay.getTime() >= todayDay.getTime()) return false; // today or future = NOT missed
+
+  // 3. Current-state exclusions (trust the live CRM state, not historical comments)
+  if (L._adm && L._adm.done) return false;                    // Admission done is irreversible
+  const st = (L.status || '').toLowerCase();
+  // Current status field signals
+  if (/\bclosed\b|admission\s+done|already\s+(taken|admitted)/i.test(st)) return false;
+
+  // 4. Must have current owner (telecaller or counsellor)
+  // Note: We do NOT exclude based on historical commentType tags like "wrong enquiry",
+  // "invalid number", or "not interested at all" — these are old judgments and the lead
+  // may still be actively followed up. The CRM itself counts these. We match CRM behavior.
+  // Note: We also do NOT exclude dustbin leads if they still have a real current owner,
+  // because a stale dustbin flag with active status="Assigned to X" means the telecaller
+  // is still working the lead.
+  if (!L._owners || (!L._owners.telecaller && !L._owners.counsellor)) return false;
+
+  return true;
+}
+// Count missed-by-days for a lead (called only when isMissedSchedule returns true)
+function missedByDays(L, today) {
+  const sdt = parseDt(L.scheduledDateTime);
+  if (!sdt) return 0;
+  const sd = new Date(sdt.getFullYear(), sdt.getMonth(), sdt.getDate());
+  const td = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((td - sd) / 86400000);
+}
+
+function processInto(rec, L, today, staleCutoff) {
+  rec.all.push(L);
+  if (L._counsWin) rec.counsellingLeads.push(L);
+  if (L._admWin) rec.admissionLeads.push(L);
+  const sdt = parseDt(L.scheduledDateTime);
+  if (!sdt) { rec.noSched.push(L); return; }
+  const dd = dayDiff(sdt, today);
+  if (dd === 0) rec.today.push(L);
+  else if (dd < 0) {
+    // USE UNIFIED FUNCTION
+    if (isMissedSchedule(L, today)) rec.missed.push(L);
+  } else {
+    rec.future.push(L);
+    if (L._adm.done) return;
+    const ls = latestSubst(L);
+    if (!ls || ls < staleCutoff) rec.futureStale.push(L);
+  }
+}
+function computeStats(rec, year) {
+  const total = rec.all.filter(L => isCreatedIn(L, year) && isScheduledIn(L, year)).length;
+  const adm = rec.admissionLeads.length;
+  const couns = rec.counsellingLeads.length;
+  return {
+    total, total_loose: rec.all.length,
+    counselling: couns, admissions: adm,
+    today: rec.today.length, missed: rec.missed.length,
+    future: rec.future.length, future_stale: rec.futureStale.length,
+    no_sched: rec.noSched.length,
+    adm_rate: total ? Math.round(adm / total * 1000) / 10 : 0,
+    couns_rate: total ? Math.round(couns / total * 1000) / 10 : 0,
+  };
+}
+function topDist(leads, field, normalizer, fallback) {
+  const map = {};
+  for (const L of leads) {
+    let v = normalizer(L[field]);
+    if (!v) v = fallback;
+    map[v] = (map[v] || 0) + 1;
+  }
+  return Object.entries(map)
+    .filter(([k]) => k !== fallback || Object.keys(map).length <= 5)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+}
+</script>
+<script>
+// ================================================================
+// RENDERING
+// ================================================================
+function renderAll() {
+  if (!PROCESSED) return;
+  document.getElementById('loadingState').classList.add('hide');
+  document.getElementById('errorState').classList.add('hide');
+  document.getElementById('dashboard').classList.remove('hide');
+
+  // Show user info
+  const u = window.CURRENT_USER;
+  if (u) {
+    document.getElementById('userBadge').textContent = '👤 ' + u.name;
+    if (u.role === 'admin') document.getElementById('adminBtn').style.display = 'inline-flex';
+  }
+
+  renderKpiHero();
+  renderOverview();
+  renderBranches();
+  renderPersonList('tele', 'pane-telecallers');
+  renderDustbin();
+}
+
+// ---------- KPI HERO ----------
+function renderKpiHero() {
+  const t = PROCESSED.team;
+  const asOf = fmtDate(PROCESSED.today);
+  const src = PROCESSED.todaySource || 'system clock';
+  const cards = [
+    { lbl: '📋 Total Leads', val: t.total_leads, cat: 'all', cls: '' },
+    { lbl: '🆕 Fresh', val: t.fresh, cat: 'fresh', cls: 'info' },
+    { lbl: '⏰ Missed', val: t.missed, cat: 'missed', cls: 'critical', sub: 'as of ' + asOf },
+    { lbl: '💬 Counselling', val: t.counselling, cat: 'counselling', cls: 'info', sub: 'unique students' },
+    { lbl: '🎓 Admissions', val: t.admissions, cat: 'admissions', cls: 'success', sub: 'unique students' },
+    { lbl: '🗑 Dustbin', val: t.dustbin, cat: 'dustbin', cls: 'warning', sub: t.recovered + ' rescued' },
+  ];
+  // Render as-of bar into its dedicated container ABOVE the grid
+  const asOfBar = document.getElementById('asOfBar');
+  if (asOfBar) {
+    asOfBar.innerHTML =
+      `<div class="as-of-pill" title="Source: ${esc(src)}">📅 Missed schedule calculated as of: <strong>&nbsp;${esc(asOf)}</strong></div>` +
+      `<div class="as-of-pill" title="Every tab and count uses this scope">🎯 Scope: leads scheduled in ${PROCESSED.year} (not ${PROCESSED.year+1}) · counselling &amp; admissions counted by their ${PROCESSED.year} event date, whenever the lead was punched</div>`;
+  }
+  // KPI grid — just the cards, no extra wrapping
+  document.getElementById('kpiHero').innerHTML = cards.map(c => `
+    <div class="kpi-card clickable ${c.cls}" onclick="openKpi('${c.cat}','${esc(c.lbl)}')">
+      <div class="kpi-label">${c.lbl}</div>
+      <div class="kpi-value">${fmt(c.val)}</div>
+      ${c.sub ? `<div class="kpi-sub">${c.sub}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ---------- OVERVIEW TAB ----------
+function renderOverview() {
+  const t = PROCESSED.team;
+  const totalForFunnel = t.total_leads;
+  const html = `
+    <!-- Funnel -->
+    <div class="funnel mb-4">
+      <div class="funnel-head">🚀 Team Conversion Funnel</div>
+      <div class="funnel-stages">
+        <div class="funnel-stage" onclick="openKpi('all','All Leads')">
+          <div class="lbl">Total Leads</div>
+          <div class="val">${fmt(t.total_leads)}</div>
+          <div class="sub">100%</div>
+        </div>
+        <div class="funnel-stage" onclick="openKpi('counselling','Counselling Done')">
+          <div class="lbl">Counselling</div>
+          <div class="val">${fmt(t.counselling)}</div>
+          <div class="sub">${pct(t.counselling, totalForFunnel)}%</div>
+        </div>
+        <div class="funnel-stage" onclick="openKpi('admissions','Admissions Done')">
+          <div class="lbl">Admissions</div>
+          <div class="val">${fmt(t.admissions)}</div>
+          <div class="sub">${pct(t.admissions, totalForFunnel)}%</div>
+        </div>
+        <div class="funnel-stage" onclick="openKpi('dustbin','Pure Dustbin')">
+          <div class="lbl">Pure Dustbin</div>
+          <div class="val">${fmt(t.dustbin)}</div>
+          <div class="sub">${pct(t.dustbin, totalForFunnel)}%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distributions -->
+    <div class="grid cols-3">
+      ${distCard('📚 Top Courses', PROCESSED.distCourses, 'gold', 'course')}
+      ${distCard('📍 Top Areas', PROCESSED.distAreas, 'cyan', 'area')}
+      ${distCard('📣 Top Sources', PROCESSED.distPlatforms, 'purple', 'platform')}
+    </div>
+
+    <!-- Lead types donut + weekly inflow -->
+    <div class="grid cols-2">
+      ${leadTypeDonutCard()}
+      ${weeklyTrendCard()}
+    </div>
+
+    <!-- Top 5 admissions ranking -->
+    <div class="card mb-4">
+      <div class="card-title"><span>🏆 Top 5 Admissions (by counsellor)</span><span class="pill">${fmt(t.admissions)} total</span></div>
+      ${topAdmissionsHtml()}
+    </div>
+  `;
+  document.getElementById('pane-overview').innerHTML = html;
+}
+
+function pct(a, b) { return b > 0 ? Math.round(a / b * 1000) / 10 : 0; }
+
+function distCard(title, dist, color, field) {
+  if (!dist.length) return `<div class="card"><div class="card-title">${title}</div><div class="empty-state"><span class="em">📭</span>No data</div></div>`;
+  const max = dist[0][1];
+  const total = dist.reduce((a, [, v]) => a + v, 0);
+  return `<div class="card">
+    <div class="card-title"><span>${title}</span><span class="pill">${fmt(total)}</span></div>
+    <div>
+      ${dist.map(([k, v]) => `
+        <div class="dist-row" onclick="openDist('${esc(field)}','${esc(k)}')">
+          <div class="dist-row-top"><span class="dist-name">${esc(k)}</span><span class="dist-meta">${fmt(v)}</span></div>
+          <div class="dist-bar"><div class="dist-fill ${color}" style="width:${v/max*100}%"></div></div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function leadTypeDonutCard() {
+  const total = Object.values(PROCESSED.leadTypeCounts).reduce((a,v) => a+v, 0);
+  if (!total) return `<div class="card"><div class="card-title">🏷 Lead Types</div><div class="empty-state"><span class="em">📭</span>No data</div></div>`;
+  const colors = { 'HOT': '#dc2626', 'PROSPECT': '#2563eb', 'COLD': '#6b7280', 'WRONG ENQUIRY': '#f59e0b', 'UNSPECIFIED': '#9ca3af' };
+  const items = LEAD_TYPES.map(lt => ({ lt, count: PROCESSED.leadTypeCounts[lt] || 0 })).filter(x => x.count > 0);
+
+  // Build donut SVG
+  let acc = 0;
+  const segs = items.map(x => {
+    const ang = (x.count / total) * 360;
+    const start = acc; acc += ang;
+    return { ...x, start, ang, color: colors[x.lt] || '#6b7280' };
+  });
+  const R = 60, CX = 70, CY = 70, SW = 18;
+  function arcPath(start, sweep) {
+    const sR = (start - 90) * Math.PI / 180;
+    const eR = (start + sweep - 90) * Math.PI / 180;
+    const large = sweep > 180 ? 1 : 0;
+    const x1 = CX + R * Math.cos(sR), y1 = CY + R * Math.sin(sR);
+    const x2 = CX + R * Math.cos(eR), y2 = CY + R * Math.sin(eR);
+    return `M ${x1} ${y1} A ${R} ${R} 0 ${large} 1 ${x2} ${y2}`;
+  }
+  const svg = `<svg viewBox="0 0 140 140" style="width:100%;">
+    ${segs.map(s => `<path d="${arcPath(s.start, Math.max(s.ang, 0.5))}" stroke="${s.color}" stroke-width="${SW}" fill="none" stroke-linecap="butt"/>`).join('')}
+  </svg>`;
+  return `<div class="card">
+    <div class="card-title"><span>🏷 Lead Types</span><span class="pill">${fmt(total)}</span></div>
+    <div class="donut-wrap">
+      <div class="donut-svg-wrap">${svg}<div class="donut-center"><div class="donut-center-val">${fmt(total)}</div><div class="donut-center-lbl">leads</div></div></div>
+      <div class="donut-legend">
+        ${segs.map(s => `<div class="donut-legend-row" onclick="openLeadType('${esc(s.lt)}')">
+          <div class="donut-legend-left"><span class="legend-bullet" style="background:${s.color}"></span><span class="legend-label">${esc(s.lt)}</span></div>
+          <span class="legend-val">${fmt(s.count)}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function weeklyTrendCard() {
+  const w = PROCESSED.weekly;
+  const max = Math.max(...w.map(x => x.count), 1);
+  return `<div class="card">
+    <div class="card-title"><span>📈 Weekly Lead Inflow</span><span class="pill">last 8 weeks</span></div>
+    <div class="trend-bars">
+      ${w.map(x => `<div class="trend-bar" style="height:${Math.max(x.count/max*100, 3)}%" title="${esc(x.label)}: ${x.count}"><div class="trend-bar-val">${x.count}</div></div>`).join('')}
+    </div>
+    <div class="trend-labels">${w.map(x => `<div>${esc(x.label)}</div>`).join('')}</div>
+  </div>`;
+}
+
+function topAdmissionsHtml() {
+  const all = [...PROCESSED.counsData, ...PROCESSED.teleData]
+    .filter(x => x.stats.admissions > 0)
+    .sort((a, b) => b.stats.admissions - a.stats.admissions)
+    .slice(0, 5);
+  if (!all.length) return `<div class="empty-state"><span class="em">📭</span>No admissions in ${PROCESSED.year}</div>`;
+  const max = all[0].stats.admissions;
+  return `<div>${all.map(x => `
+    <div class="dist-row" onclick="openPerson('${esc(x.name)}','${esc(x.section)}')">
+      <div class="dist-row-top">
+        <span class="dist-name">${esc(x.name)} ${x.branch ? `<span style="font-weight:500; color:var(--muted); font-size:11px;">· ${esc(x.branch)}</span>` : ''}</span>
+        <span class="dist-meta">${x.stats.admissions} adm · ${x.stats.adm_rate}%</span>
+      </div>
+      <div class="dist-bar"><div class="dist-fill green" style="width:${x.stats.admissions/max*100}%"></div></div>
+    </div>
+  `).join('')}</div>`;
+}
+</script>
+<script>
+// ---------- 2026 PURE TAB ----------
+// Leads that were BOTH created in 2026 AND scheduled in 2026
+// Excludes anything scheduled in 2025, 2027, or with no schedule
+function pure2026Leads() {
+  if (!PROCESSED) return [];
+  const Y = PROCESSED.year;
+  return PROCESSED.allLeads.filter(L => {
+    const cdt = parseDt(L.dateTime);
+    const sdt = parseDt(L.scheduledDateTime);
+    if (!cdt || cdt.getFullYear() !== Y) return false;
+    if (!sdt || sdt.getFullYear() !== Y) return false;
+    return true;
+  });
+}
+
+function renderPure2026() {
+  const Y = PROCESSED.year;
+  const all = pure2026Leads();
+
+  // Bucket by current owner from status
+  const byOwner = new Map();
+  let unassigned = 0;
+  for (const L of all) {
+    const own = L._owners || {};
+    const owner = own.counsellor || own.telecaller;
+    if (!owner) { unassigned++; continue; }
+    if (!byOwner.has(owner)) byOwner.set(owner, { leads: [], counsellor: !!own.counsellor });
+    byOwner.get(owner).leads.push(L);
+  }
+
+  // Build sorted list, exclude EXCLUDED_DISPLAY_NAMES + EXCLUDED_TC_PATTERNS
+  const rows = [];
+  for (const [name, info] of byOwner.entries()) {
+    if (EXCLUDED_DISPLAY_NAMES.has(name)) continue;
+    if (isExcludedTc(name)) continue;
+    const leads = info.leads;
+    // Sub-stats
+    let missed = 0, today_n = 0, future = 0, admitted = 0, couns = 0;
+    for (const L of leads) {
+      if (isMissedSchedule(L, PROCESSED.today)) missed++;
+      const sdt = parseDt(L.scheduledDateTime);
+      const dd = sdt ? dayDiff(sdt, PROCESSED.today) : null;
+      if (dd === 0) today_n++;
+      else if (dd > 0) future++;
+      if (L._adm && L._adm.done) admitted++;
+      if (L._couns && L._couns.done) couns++;
+    }
+    const branch = info.counsellor ? (COUNSELLOR_BRANCH[name] || '') : '';
+    rows.push({ name, leads, branch, missed, today_n, future, admitted, couns, isCouns: info.counsellor });
+  }
+  rows.sort((a, b) => b.leads.length - a.leads.length);
+
+  const total = all.length;
+  const pane = document.getElementById('pane-pure2026');
+  if (total === 0) {
+    pane.innerHTML = `<div class="empty-state"><span class="em">📭</span>No leads both created and scheduled in ${Y}</div>`;
+    return;
+  }
+
+  pane.innerHTML = `
+    <div class="pure-hero" onclick="openPure2026All()">
+      <div class="pure-hero-left">
+        <div class="pure-eyebrow">🎯 ${Y} Pure leads</div>
+        <div class="pure-title">Created &amp; Scheduled in ${Y}</div>
+        <div class="pure-sub">
+          Leads that landed in CRM in ${Y} <strong>and</strong> are scheduled within ${Y}.
+          Excludes leads scheduled in 2025, 2027, or with no schedule.
+        </div>
+      </div>
+      <div class="pure-hero-right">
+        <div class="pure-num">${fmt(total)}</div>
+        <div class="pure-num-lbl">total leads</div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-title">
+        <span>👥 Per Person Breakdown</span>
+        <span class="pill">${rows.length} ${rows.length === 1 ? 'person' : 'people'}</span>
+      </div>
+      <div class="pure-grid">
+        ${rows.map(r => `
+          <div class="pure-tile ${r.isCouns ? 'is-couns' : ''}">
+            <div class="pure-tile-top" onclick="openPure2026Person('${esc(r.name)}')" style="cursor:pointer;">
+              <div class="pure-tile-name">${esc(r.name)}${r.branch ? ` <span class="pure-branch">· ${esc(r.branch)}</span>` : ''}</div>
+              <div class="pure-tile-total">${fmt(r.leads.length)}</div>
+            </div>
+            <div class="pure-tile-stats">
+              <div class="pure-stat" onclick="openPure2026PersonFilter('${esc(r.name)}','missed')" style="cursor:pointer;">
+                <div class="v" style="color:var(--red)">${fmt(r.missed)}</div>
+                <div class="l">Missed</div>
+              </div>
+              <div class="pure-stat" onclick="openPure2026PersonFilter('${esc(r.name)}','today')" style="cursor:pointer;">
+                <div class="v" style="color:var(--amber)">${fmt(r.today_n)}</div>
+                <div class="l">Today</div>
+              </div>
+              <div class="pure-stat" onclick="openPure2026PersonFilter('${esc(r.name)}','future')" style="cursor:pointer;">
+                <div class="v" style="color:var(--blue)">${fmt(r.future)}</div>
+                <div class="l">Future</div>
+              </div>
+              <div class="pure-stat" onclick="openPure2026PersonFilter('${esc(r.name)}','counselling')" style="cursor:pointer;">
+                <div class="v" style="color:var(--cyan)">${fmt(r.couns)}</div>
+                <div class="l">Couns.</div>
+              </div>
+              <div class="pure-stat" onclick="openPure2026PersonFilter('${esc(r.name)}','admissions')" style="cursor:pointer;">
+                <div class="v" style="color:var(--green)">${fmt(r.admitted)}</div>
+                <div class="l">Adm.</div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openPure2026All() {
+  const leads = pure2026Leads();
+  openSidePanel(`🎯 ${PROCESSED.year} Pure Leads — All`, leads,
+    `ABS_CRM_pure_${PROCESSED.year}_all`, '🎯 Created & Scheduled in ' + PROCESSED.year);
+}
+
+function openPure2026Person(name) {
+  const all = pure2026Leads();
+  const leads = all.filter(L => {
+    const own = L._owners || {};
+    return (own.counsellor === name) || (own.telecaller === name);
+  });
+  openSidePanel(`${name} — ${PROCESSED.year} Pure Leads`, leads,
+    `ABS_CRM_pure_${PROCESSED.year}_${name.replace(/\s+/g,'_')}`,
+    '🎯 ' + PROCESSED.year + ' Created & Scheduled');
+}
+
+function openPure2026PersonFilter(name, statType) {
+  const all = pure2026Leads();
+  const today = PROCESSED.today;
+  let leads = all.filter(L => {
+    const own = L._owners || {};
+    return (own.counsellor === name) || (own.telecaller === name);
+  });
+  let label = 'All';
+  if (statType === 'missed') {
+    leads = leads.filter(L => isMissedSchedule(L, today));
+    label = 'Missed';
+  } else if (statType === 'today') {
+    leads = leads.filter(L => {
+      const sdt = parseDt(L.scheduledDateTime);
+      return sdt && dayDiff(sdt, today) === 0;
+    });
+    label = 'Today';
+  } else if (statType === 'future') {
+    leads = leads.filter(L => {
+      const sdt = parseDt(L.scheduledDateTime);
+      return sdt && dayDiff(sdt, today) > 0;
+    });
+    label = 'Future Scheduled';
+  } else if (statType === 'counselling') {
+    leads = leads.filter(L => L._couns && L._couns.done);
+    label = 'Counselling Done';
+  } else if (statType === 'admissions') {
+    leads = leads.filter(L => L._adm && L._adm.done);
+    label = 'Admissions';
+  }
+  openSidePanel(`${name} — ${PROCESSED.year} Pure · ${label}`, leads,
+    `ABS_CRM_pure_${PROCESSED.year}_${name.replace(/\s+/g,'_')}_${statType}`,
+    '🎯 ' + PROCESSED.year + ' · ' + label);
+}
+
+// ---------- BRANCHES TAB ----------
+function renderBranches() {
+  const data = PROCESSED.counsData.filter(x => x.stats.total_loose > 0);
+  if (!data.length) {
+    document.getElementById('pane-branches').innerHTML = `<div class="empty-state"><span class="em">📭</span>No branch data for ${PROCESSED.year}</div>`;
+    return;
+  }
+  const html = `
+    <div class="card mb-4">
+      <div class="card-title"><span>🏢 Counsellor Branch Performance</span><span class="pill">${data.length} ${data.length===1?'branch':'branches'} · ${PROCESSED.year}</span></div>
+      <div class="branch-grid">
+        ${data.map(x => `
+          <div class="branch-card">
+            <div class="branch-card-top" onclick="openPerson('${esc(x.name)}','couns')" style="cursor:pointer;">
+              <div class="branch-card-name">${esc(x.name)}</div>
+              <span class="branch-pill">📍 ${esc(x.branch)}</span>
+            </div>
+            <div class="branch-stats">
+              <div class="branch-stat" onclick="event.stopPropagation(); openBranchStat('${esc(x.name)}','total');" style="cursor:pointer;"><div class="val">${fmt(x.stats.total_loose)}</div><div class="lbl">Leads</div></div>
+              <div class="branch-stat" onclick="event.stopPropagation(); openBranchStat('${esc(x.name)}','counselling');" style="cursor:pointer;"><div class="val" style="color:var(--cyan)">${fmt(x.stats.counselling)}</div><div class="lbl">Couns.</div></div>
+              <div class="branch-stat" onclick="event.stopPropagation(); openBranchStat('${esc(x.name)}','admissions');" style="cursor:pointer;"><div class="val" style="color:var(--green)">${fmt(x.stats.admissions)}</div><div class="lbl">Adm.</div></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('pane-branches').innerHTML = html;
+}
+
+// ---------- TELECALLERS / COUNSELLORS TAB ----------
+function renderPersonList(section, paneId) {
+  const data = section === 'tele' ? PROCESSED.teleData : PROCESSED.counsData;
+  const active = data.filter(x => x.stats.total_loose > 0).sort((a, b) => b.stats.total_loose - a.stats.total_loose);
+  if (!active.length) {
+    document.getElementById(paneId).innerHTML = `<div class="empty-state"><span class="em">📭</span>No ${section === 'tele' ? 'telecaller' : 'counsellor'} data for ${PROCESSED.year}</div>`;
+    return;
+  }
+  const totalLeads = active.reduce((a, x) => a + x.stats.total_loose, 0);
+  const totalAdm = active.reduce((a, x) => a + x.stats.admissions, 0);
+  const totalCouns = active.reduce((a, x) => a + x.stats.counselling, 0);
+  const html = `
+    <div class="card mb-4">
+      <div class="card-title">
+        <span>${section === 'tele' ? '📞 Telecallers' : '🎓 Counsellors'}</span>
+        <span class="pill">${active.length} active · ${fmt(totalLeads)} leads · ${fmt(totalCouns)} couns · ${fmt(totalAdm)} adm</span>
+      </div>
+      <div class="person-grid">
+        ${active.map(x => {
+          let cls = '';
+          if (x.stats.missed >= 20) cls = 'critical';
+          else if (x.stats.missed >= 10) cls = 'warning';
+          else if (x.stats.admissions > 0) cls = 'success';
+          let badge = '<span class="person-badge neutral">Active</span>';
+          if (x.stats.admissions > 0) badge = `<span class="person-badge success">${x.stats.admissions} ADM</span>`;
+          if (x.stats.missed >= 20) badge = `<span class="person-badge critical">${x.stats.missed} MISSED</span>`;
+          return `
+          <div class="person-tile ${cls}">
+            <button class="person-dl-btn" onclick="event.stopPropagation(); downloadPersonCSV('${esc(x.name)}','${esc(section)}');" title="Download Excel">📊</button>
+            <div class="person-tile-top" onclick="openPerson('${esc(x.name)}','${esc(section)}')" style="cursor:pointer;">
+              <div class="person-name">${esc(x.name)}${x.branch ? ` <span style="color:var(--muted); font-size:11px; font-weight:500;">· ${esc(x.branch)}</span>` : ''}</div>
+              ${badge}
+            </div>
+            <div class="person-stats">
+              <div class="person-stat" onclick="openPersonStat('${esc(x.name)}','${esc(section)}','total')" style="cursor:pointer;"><div class="val">${fmt(x.stats.total_loose)}</div><div class="lbl">Leads</div></div>
+              <div class="person-stat" onclick="openPersonStat('${esc(x.name)}','${esc(section)}','missed')" style="cursor:pointer;"><div class="val" style="color:var(--amber)">${fmt(x.stats.missed)}</div><div class="lbl">Missed</div></div>
+              <div class="person-stat" onclick="openPersonStat('${esc(x.name)}','${esc(section)}','counselling')" style="cursor:pointer;"><div class="val" style="color:var(--cyan)">${fmt(x.stats.counselling)}</div><div class="lbl">Couns.</div></div>
+              <div class="person-stat" onclick="openPersonStat('${esc(x.name)}','${esc(section)}','admissions')" style="cursor:pointer;"><div class="val" style="color:var(--green)">${fmt(x.stats.admissions)}</div><div class="lbl">Adm.</div></div>
+            </div>
+          </div>
+        `;}).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById(paneId).innerHTML = html;
+}
+
+// ---------- DUSTBIN TAB ----------
+function renderDustbin() {
+  const t = PROCESSED.team;
+  const pure = PROCESSED.pureDustbin;
+  const hot = pure.filter(L => (L.leadType||'').toUpperCase() === 'HOT');
+  const wastedCouns = pure.filter(L => L._couns.done);
+
+  // Top telecallers in pure dustbin (excluded accounts filtered)
+  const byTc = {};
+  for (const L of pure) {
+    const t = L._owners.telecaller;
+    if (!t || EXCLUDED_DISPLAY_NAMES.has(t)) continue;
+    byTc[t] = (byTc[t] || 0) + 1;
+  }
+  const topTcs = Object.entries(byTc).sort((a,b) => b[1]-a[1]).slice(0, 8);
+
+  // Lead types in dustbin
+  const byLt = {};
+  for (const L of pure) {
+    const lt = (L.leadType || 'UNSPECIFIED').toUpperCase();
+    byLt[lt] = (byLt[lt] || 0) + 1;
+  }
+  const ltArr = LEAD_TYPES.map(lt => [lt, byLt[lt] || 0]).filter(x => x[1] > 0);
+
+  const html = `
+    <div class="kpi-hero">
+      <div class="kpi-card warning clickable" onclick="openKpi('dustbin','Total Dustbin')">
+        <div class="kpi-label">🗑 Total Dustbin</div>
+        <div class="kpi-value">${fmt(t.dustbin)}</div>
+      </div>
+      <div class="kpi-card critical clickable" onclick="openKpi('dustbin_hot','HOT in Dustbin')">
+        <div class="kpi-label">🔥 HOT in Dustbin</div>
+        <div class="kpi-value">${fmt(hot.length)}</div>
+        <div class="kpi-sub">worth reviewing</div>
+      </div>
+      <div class="kpi-card info clickable" onclick="openKpi('dustbin_couns','Wasted Counselling')">
+        <div class="kpi-label">💬 Wasted Counselling</div>
+        <div class="kpi-value">${fmt(wastedCouns.length)}</div>
+      </div>
+      <div class="kpi-card success clickable" onclick="openKpi('recovered','Recovered Leads')">
+        <div class="kpi-label">💎 Recovered</div>
+        <div class="kpi-value">${fmt(t.recovered)}</div>
+        <div class="kpi-sub">${t.recovered_admitted} admitted · ${t.recovered_reactivated} reassigned</div>
+      </div>
+    </div>
+
+    ${t.recovered > 0 ? `<div class="warn-banner success">💎 <strong>${t.recovered} leads rescued from dustbin:</strong> ${t.recovered_admitted} admitted (success stories) + ${t.recovered_reactivated} reassigned to telecallers (live work). These are NOT counted as dustbin — they're in regular portfolios.</div>` : ''}
+    ${(hot.length + wastedCouns.length) > 0 ? `<div class="warn-banner">⚠ <strong>Worth reviewing:</strong> ${wastedCouns.length} dustbin leads had counselling done (wasted effort), ${hot.length} HOT leads sitting in dustbin (likely wrongly flagged).</div>` : ''}
+
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="card-title"><span>📞 Top Telecallers (dustbin leads)</span><span class="pill">${fmt(t.dustbin)}</span></div>
+        ${topTcs.length === 0 ? `<div class="empty-state"><span class="em">📭</span>No data</div>` : `
+        <div>${topTcs.map(([n, c]) => {
+          const max = topTcs[0][1];
+          return `<div class="dist-row" onclick="openPersonDustbin('${esc(n)}')">
+            <div class="dist-row-top"><span class="dist-name">${esc(n)}</span><span class="dist-meta">${fmt(c)}</span></div>
+            <div class="dist-bar"><div class="dist-fill amber" style="width:${c/max*100}%"></div></div>
+          </div>`;
+        }).join('')}</div>`}
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🏷 Lead Types in Dustbin</span><span class="pill">${fmt(t.dustbin)}</span></div>
+        ${ltArr.length === 0 ? `<div class="empty-state"><span class="em">📭</span>No data</div>` : `
+        <div>${ltArr.map(([lt, c]) => {
+          const max = ltArr[0][1];
+          const cls = lt === 'HOT' ? 'red' : lt === 'PROSPECT' ? '' : lt === 'COLD' ? 'amber' : 'purple';
+          return `<div class="dist-row" onclick="openLeadType('${esc(lt)}', true)">
+            <div class="dist-row-top"><span class="dist-name">${esc(lt)}</span><span class="dist-meta">${fmt(c)}</span></div>
+            <div class="dist-bar"><div class="dist-fill ${cls}" style="width:${c/max*100}%"></div></div>
+          </div>`;
+        }).join('')}</div>`}
+      </div>
+    </div>
+  `;
+  document.getElementById('pane-dustbin').innerHTML = html;
+}
+
+// ---------- TAB SWITCHER ----------
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+<script>
+// ================================================================
+// DRILLDOWNS — get leads for various categories
+// ================================================================
+function leadsForCategory(cat) {
+  const P = PROCESSED;
+  const all = P.leads;
+  const nonDust = all.filter(L => !L._isDust || P.recoveredReact.includes(L));
+
+  switch (cat) {
+    case 'all': return nonDust;
+    case 'fresh': return nonDust.filter(L => isCreatedIn(L, P.year));
+    case 'missed': return P.missedLeads; // pre-computed phone-deduped list
+    case 'counselling': {
+      // Phone deduped: latest entry per phone with counselling done
+      const seen = new Set(); const out = [];
+      for (const L of all) {
+        if (!L._counsWin) continue;
+        out.push(L);
+      }
+      return out;
+    }
+    case 'admissions': {
+      const out = [];
+      for (const L of all) {
+        if (!L._admWin) continue;
+        out.push(L);
+      }
+      return out;
+    }
+    case 'dustbin': return P.pureDustbin;
+    case 'dustbin_hot': return P.pureDustbin.filter(L => (L.leadType||'').toUpperCase() === 'HOT');
+    case 'dustbin_couns': return P.pureDustbin.filter(L => L._couns.done);
+    case 'recovered': return [...P.recoveredAdm, ...P.recoveredReact];
+    case 'recovered_admitted': return P.recoveredAdm;
+    case 'recovered_reactivated': return P.recoveredReact;
+    default: return [];
+  }
+}
+
+function openKpi(category, title) {
+  const leads = leadsForCategory(category);
+  openSidePanel(title, leads, `ABS_CRM_${PROCESSED.year}_${category}`);
+}
+function openPerson(name, section) {
+  const data = section === 'tele' ? PROCESSED.teleData : PROCESSED.counsData;
+  const x = data.find(p => p.name === name);
+  if (!x) return;
+  if (section === 'tele') {
+    openTelecallerDetail(x);
+  } else {
+    // Counsellors → side panel with all their leads
+    openSidePanel(`${name} — ${x.branch || 'Counsellor'}`, x.rec.all, `ABS_CRM_${PROCESSED.year}_couns_${name.replace(/\s+/g, '_')}`);
+  }
+}
+
+// NEW: Click person stat (e.g. Missed count on their tile)
+function openPersonStat(name, section, statType) {
+  const data = section === 'tele' ? PROCESSED.teleData : PROCESSED.counsData;
+  const x = data.find(p => p.name === name);
+  if (!x) return;
+  const today = PROCESSED.today;
+  let leads = [], statLabel = '';
+  switch (statType) {
+    case 'missed':
+      leads = x.rec.all.filter(L => isMissedSchedule(L, today));
+      statLabel = 'Missed Schedule';
+      break;
+    case 'counselling':
+      leads = x.rec.counsellingLeads;
+      statLabel = 'Counselling Done';
+      break;
+    case 'admissions':
+      leads = x.rec.admissionLeads;
+      statLabel = 'Admissions Done';
+      break;
+    case 'total':
+    default:
+      leads = x.rec.all;
+      statLabel = 'All Leads';
+  }
+  openSidePanel(`${name} — ${statLabel}`, leads, `ABS_CRM_${PROCESSED.year}_${section}_${name.replace(/\s+/g, '_')}_${statType}`);
+}
+
+// NEW: Click branch stat
+function openBranchStat(counsellorName, statType) {
+  openPersonStat(counsellorName, 'couns', statType);
+}
+
+// =====================================================
+// TELECALLER DETAIL VIEW (sectioned: All / No-Convo-7d / Missed)
+// =====================================================
+function openTelecallerDetail(x) {
+  const today = PROCESSED.today;
+  const sevenDaysAgo = new Date(today); sevenDaysAgo.setDate(today.getDate() - 7);
+
+  // Section 1: No two-way conversation in 7+ days (exclude admitted/closed)
+  const noConvo = x.rec.all.filter(L => {
+    if (L._adm.done) return false;
+    const st = (L.status || '').toLowerCase();
+    if (st.includes('closed')) return false;
+    if (!L._lastConvo || !L._lastConvo.date) return true; // never had a real talk
+    return L._lastConvo.date < sevenDaysAgo;
+  }).sort((a, b) => {
+    const da = a._lastConvo && a._lastConvo.date ? a._lastConvo.date.getTime() : 0;
+    const db = b._lastConvo && b._lastConvo.date ? b._lastConvo.date.getTime() : 0;
+    return da - db; // oldest first (most needing attention)
+  });
+  const neverTalked = noConvo.filter(L => !L._lastConvo || !L._lastConvo.date).length;
+
+  // Section 2: Missed scheduled leads (scheduled before today, not closed/admitted)
+  const missed = x.rec.missed.slice().sort((a, b) => {
+    const da = parseDt(a.scheduledDateTime) || new Date(0);
+    const db = parseDt(b.scheduledDateTime) || new Date(0);
+    return da - db; // oldest miss first
+  });
+
+  // All leads section
+  const all = x.rec.all;
+
+  document.getElementById('modalTitle').textContent = `📞 ${x.name}`;
+  window._tcDetail = { person: x, noConvo, missed, all };
+  window._currentModalLeads = all;
+  window._currentModalName = `ABS_CRM_${PROCESSED.year}_tele_${x.name.replace(/\s+/g, '_')}`;
+
+  document.getElementById('modalBody').innerHTML = `
+    <!-- Summary stats -->
+    <div class="tc-summary-bar">
+      <div class="tc-summary-stat"><div class="v">${fmt(x.stats.total_loose)}</div><div class="l">Total Leads</div></div>
+      <div class="tc-summary-stat warning"><div class="v">${fmt(noConvo.length)}</div><div class="l">No Convo 7d+</div></div>
+      <div class="tc-summary-stat critical"><div class="v">${fmt(missed.length)}</div><div class="l">Missed Sched.</div></div>
+      <div class="tc-summary-stat success"><div class="v">${fmt(x.stats.admissions)}</div><div class="l">Admissions</div></div>
+    </div>
+
+    <!-- Section tabs -->
+    <div class="tc-section-tabs">
+      <button class="tc-section-tab warning active" data-tc="noconvo" onclick="tcSwitch('noconvo')">
+        🔇 No Recent Conversation <span class="badge">${fmt(noConvo.length)}</span>
+      </button>
+      <button class="tc-section-tab critical" data-tc="missed" onclick="tcSwitch('missed')">
+        ⏰ Missed Schedule <span class="badge">${fmt(missed.length)}</span>
+      </button>
+      <button class="tc-section-tab" data-tc="all" onclick="tcSwitch('all')">
+        📋 All Leads <span class="badge">${fmt(all.length)}</span>
+      </button>
+    </div>
+
+    <!-- Pane: No conversation -->
+    <div class="tc-pane active" id="tc-pane-noconvo">
+      <div class="tc-section-desc">
+        💬 <strong>${fmt(noConvo.length)} leads</strong> haven't had a real two-way conversation in the last 7 days.
+        ${neverTalked > 0 ? `Of these, <strong>${fmt(neverTalked)}</strong> have never had a recorded conversation.` : ''}
+        Calls not picked / "not received" notes don't count as conversation.
+      </div>
+      <div class="modal-body-bar">
+        <div class="count">${fmt(noConvo.length)} lead${noConvo.length === 1 ? '' : 's'} · oldest first</div>
+        <button class="modal-dl-btn" onclick="tcDownload('noconvo')">📊 Download Excel (${fmt(noConvo.length)})</button>
+      </div>
+      <div class="lead-list">
+        ${noConvo.length === 0
+          ? `<div class="empty-state"><span class="em">✅</span>Great! All leads have had recent two-way conversations.</div>`
+          : noConvo.slice(0, 200).map(L => leadMiniHtmlWithConvo(L, today)).join('')}
+      </div>
+      ${noConvo.length > 200 ? `<div style="text-align:center; padding:14px; color:var(--muted); font-size:12px;">+ ${fmt(noConvo.length - 200)} more — use Download Excel for all</div>` : ''}
+    </div>
+
+    <!-- Pane: Missed -->
+    <div class="tc-pane" id="tc-pane-missed">
+      <div class="tc-section-desc">
+        ⏰ <strong>${fmt(missed.length)} leads</strong> were scheduled before today and are still open (not admitted, not closed).
+      </div>
+      <div class="modal-body-bar">
+        <div class="count">${fmt(missed.length)} lead${missed.length === 1 ? '' : 's'} · oldest first</div>
+        <button class="modal-dl-btn" onclick="tcDownload('missed')">📊 Download Excel (${fmt(missed.length)})</button>
+      </div>
+      <div class="lead-list">
+        ${missed.length === 0
+          ? `<div class="empty-state"><span class="em">✅</span>No missed schedules — caught up!</div>`
+          : missed.slice(0, 200).map(L => leadMiniHtmlWithConvo(L, today)).join('')}
+      </div>
+      ${missed.length > 200 ? `<div style="text-align:center; padding:14px; color:var(--muted); font-size:12px;">+ ${fmt(missed.length - 200)} more — use Download Excel for all</div>` : ''}
+    </div>
+
+    <!-- Pane: All -->
+    <div class="tc-pane" id="tc-pane-all">
+      <div class="modal-body-bar">
+        <div class="count">${fmt(all.length)} lead${all.length === 1 ? '' : 's'}</div>
+        <button class="modal-dl-btn" onclick="tcDownload('all')">📊 Download Excel (${fmt(all.length)})</button>
+      </div>
+      <div class="lead-list">
+        ${all.length === 0
+          ? `<div class="empty-state"><span class="em">📭</span>No leads</div>`
+          : all.slice(0, 200).map(L => leadMiniHtmlWithConvo(L, today)).join('')}
+      </div>
+      ${all.length > 200 ? `<div style="text-align:center; padding:14px; color:var(--muted); font-size:12px;">+ ${fmt(all.length - 200)} more — use Download Excel for all</div>` : ''}
+    </div>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function tcSwitch(section) {
+  document.querySelectorAll('.tc-section-tab').forEach(b => b.classList.toggle('active', b.dataset.tc === section));
+  document.querySelectorAll('.tc-pane').forEach(p => p.classList.toggle('active', p.id === 'tc-pane-' + section));
+}
+
+function tcDownload(section) {
+  const d = window._tcDetail; if (!d) return;
+  const leads = d[section];
+  const suffix = section === 'noconvo' ? 'no_convo_7d' : section === 'missed' ? 'missed_sched' : 'all';
+  triggerCSV(leads, `ABS_CRM_${PROCESSED.year}_tele_${d.person.name.replace(/\s+/g, '_')}_${suffix}`);
+}
+
+// Lead mini renderer enhanced with "days since last convo" badge
+function leadMiniHtmlWithConvo(L, today) {
+  const lc = L._lastConvo;
+  let badgeHtml = '';
+  if (!lc || !lc.date) {
+    badgeHtml = `<span class="days-badge never">📵 Never talked</span>`;
+  } else {
+    const days = dayDiff(today, lc.date);
+    if (days >= 14) badgeHtml = `<span class="days-badge">⚠ ${days}d no real talk</span>`;
+    else if (days >= 7) badgeHtml = `<span class="days-badge warn">⏱ ${days}d no real talk</span>`;
+    else badgeHtml = `<span class="days-badge ok">✓ Talked ${days}d ago</span>`;
+  }
+  // Build standard lead-mini HTML but inject the badge
+  const sdt = parseDt(L.scheduledDateTime);
+  const cdt = parseDt(L.dateTime);
+  const own = L._owners || {};
+  const adm = L._adm || { done: false };
+  const couns = L._couns || { done: false };
+  const currentUser = own.counsellor || own.telecaller || '—';
+  const branch = own.counsellor ? (COUNSELLOR_BRANCH[own.counsellor] || '') : '';
+  const lt = (L.leadType || 'UNSPECIFIED').toUpperCase();
+  const ltCls = lt.toLowerCase().replace(/\s+/g, '-');
+  const phone = (L.mobileNo || '').replace(/\D/g, '');
+  const callActions = phone.length >= 10
+    ? `<a class="lead-action act-call" href="tel:+91${phone.slice(-10)}">📞 Call</a><a class="lead-action act-wa" href="https://wa.me/91${phone.slice(-10)}" target="_blank" rel="noopener">💬 WhatsApp</a>`
+    : '';
+  const lcText = lc && lc.text ? lc.text : (latestAnyComment(L).text || '');
+  const lcDate = lc && lc.date ? lc.date : (latestAnyComment(L).date || null);
+  let cls = '';
+  if (adm.done) cls = 'success';
+  else if (sdt && dayDiff(sdt, today) < 0) cls = 'warn';
+
+  return `
+    <div class="lead-mini ${cls}">
+      <div class="lead-mini-top">
+        <div class="lead-mini-name">${esc(L.studentName || '—')}</div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          ${badgeHtml}
+          <span class="lead-mini-pill lt-${ltCls}">${esc(lt)}</span>
+        </div>
+      </div>
+      <div class="lead-info">
+        ${L.mobileNo ? `<span>📱 ${esc(L.mobileNo)}</span>` : ''}
+        ${L.courseInterested ? `<span>📚 ${esc(normalizeCourse(L.courseInterested) || '—')}</span>` : ''}
+        ${L.area ? `<span>📍 ${esc(normalizeArea(L.area) || '—')}</span>` : ''}
+        ${sdt ? `<span>📅 Sched ${esc(fmtDate(sdt))}</span>` : ''}
+        ${cdt ? `<span>🗓 Created ${esc(fmtDate(cdt))}</span>` : ''}
+      </div>
+      <div class="lead-info">
+        <div class="sep">
+          <span>👤 <strong>${esc(currentUser)}</strong>${branch ? ` · ${esc(branch)}` : ''}</span>
+          ${L.status ? `<span style="background:var(--bg); padding:1px 7px; border-radius:6px; font-size:10.5px;">${esc(String(L.status).slice(0, 60))}</span>` : ''}
+          ${adm.done ? `<span style="color:var(--green); font-weight:700;">🎓 Admitted${adm.by ? ' by ' + esc(adm.by) : ''}</span>` : ''}
+          ${couns.done ? `<span style="color:var(--cyan); font-weight:600;">💬 Counselling done</span>` : ''}
+        </div>
+      </div>
+      ${lcText ? `<div class="lead-comment">"${esc(lcText.slice(0, 280))}"${lcDate ? ` <span style="opacity:0.6;">— ${esc(fmtDate(lcDate))}</span>` : ''}</div>` : ''}
+      ${callActions ? `<div class="lead-actions">${callActions}</div>` : ''}
+    </div>
+  `;
+}
+
+function openPersonDustbin(name) {
+  const leads = PROCESSED.pureDustbin.filter(L => L._owners.telecaller === name);
+  openSidePanel(`${name} — Dustbin Leads`, leads, `ABS_CRM_${PROCESSED.year}_dustbin_${name.replace(/\s+/g, '_')}`);
+}
+function openDist(field, value) {
+  const matches = PROCESSED.leads.filter(L => {
+    if (L._isDust && !PROCESSED.recoveredReact.includes(L)) return false;
+    if (field === 'area') return normalizeArea(L.area) === value || (!normalizeArea(L.area) && value === 'Unknown Area');
+    if (field === 'course') return normalizeCourse(L.courseInterested) === value || (!normalizeCourse(L.courseInterested) && value === 'Unknown Course');
+    if (field === 'platform') return (L.platform||'').trim() === value || (!(L.platform||'').trim() && value === 'Other');
+    return false;
+  });
+  const fieldLabel = field === 'area' ? 'Area' : field === 'course' ? 'Course' : 'Source';
+  openSidePanel(`${fieldLabel}: ${value}`, matches, `ABS_CRM_${PROCESSED.year}_${field}_${value.replace(/\s+/g,'_')}`);
+}
+function openLeadType(lt, dustbinOnly) {
+  const pool = dustbinOnly ? PROCESSED.pureDustbin : PROCESSED.leads.filter(L => !L._isDust || PROCESSED.recoveredReact.includes(L));
+  const matches = pool.filter(L => (L.leadType||'UNSPECIFIED').toUpperCase() === lt);
+  openSidePanel(`${lt} Leads${dustbinOnly ? ' (Dustbin)' : ''}`, matches, `ABS_CRM_${PROCESSED.year}_${lt.toLowerCase().replace(/\s/g,'_')}`);
+}
+function downloadPersonCSV(name, section) {
+  const data = section === 'tele' ? PROCESSED.teleData : PROCESSED.counsData;
+  const x = data.find(p => p.name === name);
+  if (!x) return;
+  triggerCSV(x.rec.all, `ABS_CRM_${PROCESSED.year}_${section}_${name.replace(/\s+/g, '_')}`);
+}
+
+// ================================================================
+// MODAL
+// ================================================================
+// ================================================================
+// SIDE PANEL (drilldown) — premium card-based UI
+// ================================================================
+let SIDE_STATE = { leads: [], title: '', filename: '', baseLeads: [], eyebrow: '' };
+
+function openSidePanel(title, leads, filename, eyebrow) {
+  if (!leads) leads = [];
+  // Auto-pick eyebrow from filename if not provided
+  if (!eyebrow) {
+    if (filename && filename.includes('missed')) eyebrow = '⏰ Missed Schedule';
+    else if (filename && filename.includes('admission')) eyebrow = '🎓 Admissions';
+    else if (filename && filename.includes('counselling')) eyebrow = '💬 Counselling';
+    else if (filename && filename.includes('dustbin')) eyebrow = '🗑 Dustbin';
+    else if (filename && filename.includes('couns_')) eyebrow = '👤 Counsellor Portfolio';
+    else if (filename && filename.includes('tele_')) eyebrow = '📞 Telecaller Portfolio';
+    else eyebrow = '📋 Lead Details';
+  }
+  SIDE_STATE = {
+    leads: leads,
+    baseLeads: leads,
+    title: title,
+    filename: filename || 'ABS_CRM_drilldown',
+    eyebrow: eyebrow
+  };
+  document.getElementById('sideTitle').textContent = title;
+  document.getElementById('sideEyebrow').textContent = eyebrow;
+  document.getElementById('sideSearch').value = '';
+  document.getElementById('sideFilterStatus').value = '';
+  sideRender();
+  document.getElementById('sideBackdrop').classList.add('open');
+  document.getElementById('sidePanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidePanel() {
+  document.getElementById('sideBackdrop').classList.remove('open');
+  document.getElementById('sidePanel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function sideRender() {
+  const q = document.getElementById('sideSearch').value.trim().toLowerCase();
+  const flt = document.getElementById('sideFilterStatus').value;
+  const today = PROCESSED ? PROCESSED.today : new Date();
+  let leads = SIDE_STATE.baseLeads;
+
+  // Filter
+  if (flt) {
+    leads = leads.filter(L => {
+      if (flt === 'admitted') return L._adm && L._adm.done;
+      if (flt === 'counselled') return L._couns && L._couns.done;
+      if (flt === 'missed') return isMissedSchedule(L, today);
+      if (flt === 'dustbin') return L._isDust;
+      if (flt === 'open') {
+        const st = (L.status||'').toLowerCase();
+        return !(L._adm && L._adm.done) && !st.includes('closed') && !L._isDust;
+      }
+      return true;
+    });
+  }
+  // Search
+  if (q) {
+    leads = leads.filter(L => {
+      const blob = [
+        L.studentName, L.mobileNo, L.courseInterested, L.area, L.platform,
+        L.campaign, L.status,
+        (L._owners || {}).counsellor, (L._owners || {}).telecaller,
+        latestAnyComment(L).text
+      ].join(' ').toLowerCase();
+      return blob.includes(q);
+    });
+  }
+  SIDE_STATE.leads = leads;
+  document.getElementById('sideTitleCount').textContent = fmt(leads.length) + ' ' + (leads.length === 1 ? 'lead' : 'leads');
+
+  const body = document.getElementById('sideBody');
+  if (leads.length === 0) {
+    body.innerHTML = `
+      <div class="side-empty">
+        <span class="em">${q || flt ? '🔍' : '📭'}</span>
+        <div class="title">${q || flt ? 'No matching leads' : 'Nothing to show'}</div>
+        <div class="sub">${q || flt ? 'Try clearing the search or filter' : 'This category is empty'}</div>
+      </div>`;
+    return;
+  }
+
+  // Cap at 500 rows for browser performance; Excel has all
+  const SHOW = 500;
+  const shown = leads.slice(0, SHOW);
+  const more = leads.length - SHOW;
+
+  body.innerHTML = `
+    <div class="side-cards">
+      ${shown.map((L, i) => sideCardHtml(L, i + 1, today)).join('')}
+    </div>
+    ${more > 0 ? `<div class="lc-footer">Showing first <strong>${fmt(SHOW)}</strong> of <strong>${fmt(leads.length)}</strong> · download Excel for all</div>` : ''}
+  `;
+}
+
+function sideCardHtml(L, idx, today) {
+  const own = L._owners || {};
+  const adm = L._adm || { done: false };
+  const couns = L._couns || { done: false };
+  const la = latestAnyComment(L);
+  const currentUser = own.counsellor || own.telecaller || '—';
+  const branch = own.counsellor ? (COUNSELLOR_BRANCH[own.counsellor] || '—') : '—';
+  const sdt = parseDt(L.scheduledDateTime);
+  const cdt = parseDt(L.dateTime);
+  const isMissed = isMissedSchedule(L, today);
+  const missedBy = isMissed ? missedByDays(L, today) : null;
+  const phone = (L.mobileNo || '').replace(/\D/g, '');
+  const phoneClean = phone.length >= 10 ? phone.slice(-10) : '';
+
+  // Card border-left color
+  let cardCls = '';
+  if (adm.done) cardCls = 'admitted';
+  else if (L._isDust) cardCls = 'dustbin';
+  else if (isMissed) cardCls = 'missed';
+  else if (couns.done) cardCls = 'counselled';
+
+  // Status pills (right side)
+  let pills = '';
+  if (adm.done) pills += `<span class="lc-pill adm">🎓 Admitted</span>`;
+  if (isMissed) pills += `<span class="lc-pill missed">⏰ ${missedBy}d late</span>`;
+  if (couns.done && !adm.done) pills += `<span class="lc-pill couns">💬 Counselled</span>`;
+  if (L._isDust && !adm.done) pills += `<span class="lc-pill dust">🗑 Dustbin</span>`;
+  if (!pills) pills = `<span class="lc-pill open">📋 Open</span>`;
+
+  // Action buttons (only if phone)
+  let actions = '';
+  if (phoneClean) {
+    actions = `
+      <div class="lc-actions">
+        <a class="lc-act call" href="tel:+91${phoneClean}">📞 Call</a>
+        <a class="lc-act wa" href="https://wa.me/91${phoneClean}" target="_blank" rel="noopener">💬 WhatsApp</a>
+      </div>`;
+  }
+
+  // Comment block
+  const lcText = la.text || '';
+  const lcDate = la.date ? fmtDate(la.date) : '';
+  const lcBy = la.by || '';
+  const commentBlock = lcText ? `
+    <div class="lc-comment">"${esc(lcText.slice(0, 220))}"
+      <span class="lc-comment-meta">— ${esc(lcBy || 'system')}${lcDate ? ' · ' + esc(lcDate) : ''}</span>
+    </div>` : '';
+
+  return `
+    <div class="lead-card ${cardCls}">
+      <span class="lc-idx">${idx}</span>
+      <div class="lc-row-1">
+        <div class="lc-name-block">
+          <div class="lc-name">${esc(L.studentName || '—')}</div>
+          <div class="lc-meta">
+            ${L.mobileNo ? `<span>📱 ${esc(L.mobileNo)}</span>` : ''}
+            ${normalizeCourse(L.courseInterested) ? `<span>📚 ${esc(normalizeCourse(L.courseInterested))}</span>` : ''}
+            ${normalizeArea(L.area) ? `<span>📍 ${esc(normalizeArea(L.area))}</span>` : ''}
+          </div>
+        </div>
+        <div class="lc-pills">${pills}</div>
+      </div>
+      <div class="lc-grid">
+        <div class="lc-field">
+          <div class="lc-label">Current User</div>
+          <div class="lc-value strong">${esc(currentUser)}</div>
+        </div>
+        <div class="lc-field">
+          <div class="lc-label">Branch</div>
+          <div class="lc-value">${esc(branch)}</div>
+        </div>
+        <div class="lc-field">
+          <div class="lc-label">Scheduled</div>
+          <div class="lc-value">${sdt ? esc(fmtDate(sdt)) : '—'}</div>
+        </div>
+        <div class="lc-field">
+          <div class="lc-label">Created</div>
+          <div class="lc-value">${cdt ? esc(fmtDate(cdt)) : '—'}</div>
+        </div>
+        <div class="lc-field">
+          <div class="lc-label">Source</div>
+          <div class="lc-value">${esc(L.platform || '—')}</div>
+        </div>
+        <div class="lc-field">
+          <div class="lc-label">Campaign</div>
+          <div class="lc-value">${esc(L.campaign || '—')}</div>
+        </div>
+        ${adm.done ? `
+        <div class="lc-field" style="grid-column: 1 / -1;">
+          <div class="lc-label">Admission Done By</div>
+          <div class="lc-value strong" style="color: var(--green);">🎓 ${esc(adm.by || '—')}${adm.date ? ' · ' + esc(fmtDate(adm.date)) : ''}</div>
+        </div>` : ''}
+      </div>
+      ${commentBlock}
+      ${actions}
+    </div>
+  `;
+}
+
+function sideDownload() {
+  if (!SIDE_STATE.leads || SIDE_STATE.leads.length === 0) {
+    flash('Nothing to download'); return;
+  }
+  triggerCSV(SIDE_STATE.leads, SIDE_STATE.filename);
+}
+
+// ESC closes
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('sidePanel') && document.getElementById('sidePanel').classList.contains('open')) closeSidePanel();
+  }
+});
+
+// ================================================================
+// LEGACY MODAL (still used by telecaller sectioned view)
+// ================================================================
+function openLeadModal(title, leads, downloadName) {
+  if (!leads || leads.length === 0) { flash('No leads in this category.'); return; }
+  document.getElementById('modalTitle').textContent = title;
+  window._currentModalLeads = leads;
+  window._currentModalName = downloadName;
+
+  const SHOW = 200;
+  const shown = leads.slice(0, SHOW);
+  const more = leads.length - shown.length;
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-body-bar">
+      <div class="count">${fmt(leads.length)} lead${leads.length === 1 ? '' : 's'}${more > 0 ? ` · showing first ${SHOW}` : ''}</div>
+      <button class="modal-dl-btn" onclick="triggerCSV(window._currentModalLeads, window._currentModalName)">
+        📊 Download Excel (${fmt(leads.length)})
+      </button>
+    </div>
+    <div class="lead-list">
+      ${shown.map(leadMiniHtml).join('')}
+    </div>
+    ${more > 0 ? `<div style="text-align:center; padding:14px; color:var(--muted); font-size:12px;">+ ${fmt(more)} more — use Download Excel for all</div>` : ''}
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalIfBackdrop(e) {
+  if (e.target.classList.contains('modal-backdrop')) closeModal();
+}
+
+function leadMiniHtml(L) {
+  const sdt = parseDt(L.scheduledDateTime);
+  const cdt = parseDt(L.dateTime);
+  const today = PROCESSED.today;
+  const own = L._owners || {};
+  const adm = L._adm || { done: false };
+  const couns = L._couns || { done: false };
+  const currentUser = own.counsellor || own.telecaller || '—';
+  const branch = own.counsellor ? (COUNSELLOR_BRANCH[own.counsellor] || '') : '';
+  const lt = (L.leadType || 'UNSPECIFIED').toUpperCase();
+  const ltCls = lt.toLowerCase().replace(/\s+/g, '-');
+  const phone = (L.mobileNo || '').replace(/\D/g, '');
+  const callActions = phone.length >= 10
+    ? `<a class="lead-action act-call" href="tel:+91${phone.slice(-10)}">📞 Call</a><a class="lead-action act-wa" href="https://wa.me/91${phone.slice(-10)}" target="_blank" rel="noopener">💬 WhatsApp</a>`
+    : '';
+  const la = latestAnyComment(L);
+  let cls = '';
+  if (adm.done) cls = 'success';
+  else if (sdt && dayDiff(sdt, today) < 0) cls = 'warn';
+
+  return `
+    <div class="lead-mini ${cls}">
+      <div class="lead-mini-top">
+        <div class="lead-mini-name">${esc(L.studentName || '—')}</div>
+        <span class="lead-mini-pill lt-${ltCls}">${esc(lt)}</span>
+      </div>
+      <div class="lead-info">
+        ${L.mobileNo ? `<span>📱 ${esc(L.mobileNo)}</span>` : ''}
+        ${L.courseInterested ? `<span>📚 ${esc(normalizeCourse(L.courseInterested) || '—')}</span>` : ''}
+        ${L.area ? `<span>📍 ${esc(normalizeArea(L.area) || '—')}</span>` : ''}
+        ${sdt ? `<span>📅 ${esc(fmtDate(sdt))}</span>` : ''}
+        ${cdt ? `<span>🗓 Created ${esc(fmtDate(cdt))}</span>` : ''}
+      </div>
+      <div class="lead-info">
+        <div class="sep">
+          <span>👤 <strong>${esc(currentUser)}</strong>${branch ? ` · ${esc(branch)}` : ''}</span>
+          ${L.status ? `<span style="background:var(--bg); padding:1px 7px; border-radius:6px; font-size:10.5px;">${esc(String(L.status).slice(0, 60))}</span>` : ''}
+          ${adm.done ? `<span style="color:var(--green); font-weight:700;">🎓 Admitted${adm.by ? ' by ' + esc(adm.by) : ''}</span>` : ''}
+          ${couns.done ? `<span style="color:var(--cyan); font-weight:600;">💬 Counselling done${couns.by ? ' · ' + esc(couns.by) : ''}</span>` : ''}
+          ${L.platform ? `<span>📣 ${esc(L.platform)}</span>` : ''}
+        </div>
+      </div>
+      ${la.text ? `<div class="lead-comment">"${esc(la.text.slice(0, 280))}"${la.date ? ` <span style="opacity:0.6;">— ${esc(fmtDate(la.date))}</span>` : ''}</div>` : ''}
+      ${callActions ? `<div class="lead-actions">${callActions}</div>` : ''}
+    </div>
+  `;
+}
+
+// ================================================================
+// CSV / EXCEL EXPORT
+// ================================================================
+function triggerCSV(leads, baseName) {
+  const today = PROCESSED ? PROCESSED.today : new Date();
+  const headers = [
+    'Sr No','Name','Phone','Course','Location','Lead Type',
+    'Current User','Branch','Status','Latest Comment','Comment Date',
+    'Last Real Talk Date','Days Since Real Talk',
+    'Admission Status','Counselling Status','Source','Created Date','Scheduled Date',
+    'In Dustbin','Manager'
+  ];
+  const rows = [headers];
+  for (const L of leads) {
+    const own = L._owners || {};
+    const adm = L._adm || { done: false };
+    const couns = L._couns || { done: false };
+    const la = latestAnyComment(L);
+    const lc = L._lastConvo;
+    const currentUser = own.counsellor || own.telecaller || '—';
+    const branch = own.counsellor ? (COUNSELLOR_BRANCH[own.counsellor] || '') : '';
+    const lastTalkDate = lc && lc.date ? fmtDate(lc.date) : 'Never';
+    const daysSince = (lc && lc.date) ? dayDiff(today, lc.date) : 'Never';
+    rows.push([
+      L.srNo || '', L.studentName || '', L.mobileNo || '',
+      normalizeCourse(L.courseInterested) || '', normalizeArea(L.area) || '',
+      (L.leadType || 'UNSPECIFIED').toUpperCase(),
+      currentUser, branch, L.status || '',
+      la.text || '', la.date ? fmtDate(la.date) : '',
+      lastTalkDate, daysSince,
+      adm.done ? `Admitted${adm.by ? ' by ' + adm.by : ''} (${adm.source})` : 'Pending',
+      couns.done ? `Done${couns.by ? ' · ' + couns.by : ''}` : 'Not done',
+      L.platform || L.source || L.campaign || '',
+      L.dateTime ? fmtDate(parseDt(L.dateTime)) : '',
+      L.scheduledDateTime ? fmtDate(parseDt(L.scheduledDateTime)) : '',
+      L._isDust ? 'Yes' : 'No',
+      L.manager || ''
+    ]);
+  }
+  const csv = rows.map(r => r.map(c => {
+    const s = String(c == null ? '' : c).replace(/"/g, '""');
+    return /[,"\n]/.test(s) ? '"' + s + '"' : s;
+  }).join(',')).join('\n');
+  // BOM for Excel
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = baseName + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  flash(`✓ Downloaded ${fmt(leads.length)} leads`);
+}
+</script>
+<script>
+// ================================================================
+// DATA LOADING — embedded (preview), then cloud (KV), then bundled file
+// ================================================================
+async function loadData() {
+  try {
+    // 1) Embedded data (preview build) — fully offline, short-circuits everything
+    if (window.EMBEDDED_DATA) { onDataLoaded(window.EMBEDDED_DATA, 'embedded'); return; }
+
+    // 2) Cloud data (Cloudflare KV via /api/data) — the shared "latest" for everyone
+    const u = window.CURRENT_USER || {};
+    if (u.token) {
+      try {
+        const res = await fetch(API + '/data', { headers: { 'Authorization': 'Bearer ' + u.token }, cache: 'no-store' });
+        if (res.status === 401) { doLogout(); return; }
+        if (res.ok && res.status !== 204) {
+          const ab = await res.arrayBuffer();
+          const obj = await gunzipJson(ab);
+          window.CLOUD_META = {
+            count: res.headers.get('X-Lead-Count') || '',
+            at: res.headers.get('X-Uploaded-At') || '',
+            by: res.headers.get('X-Uploaded-By') || ''
+          };
+          onDataLoaded(obj, 'cloud');
+          startAutoRefresh();
+          return;
+        }
+        // 204 (no upload yet) or 503 (KV not bound) -> fall through to the bundled file
+      } catch (e) {
+        console.warn('[ABS CRM] Cloud data unavailable, using bundled file:', e.message);
+      }
+    }
+
+    // 3) Bundled file fallback (ships with the deploy; also used before the first upload)
+    const candidates = ['graph_report.json','data/graph_report.json','data/data.json','data.json'];
+    for (const path of candidates) {
+      try {
+        const res = await fetch(path + '?t=' + Date.now());
+        if (res.ok) { onDataLoaded(await res.json(), 'file:' + path); return; }
+      } catch (e) {}
+    }
+    showError('No data found. Admins: upload your JSON via the 📤 icon or admin.html');
+  } catch (err) {
+    showError(err.message || 'Failed to load data');
+  }
+}
+
+// Decompress gzip bytes (from cloud or preview) -> parse JSON
+async function gunzipJson(arrayBuffer) {
+  const ds = new DecompressionStream('gzip');
+  const stream = new Response(arrayBuffer).body.pipeThrough(ds);
+  const text = await new Response(stream).text();
+  return JSON.parse(text);
+}
+
+// Small bottom banner used when showing a device-only preview
+function markLocalPreview() {
+  let b = document.getElementById('cloudBanner');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'cloudBanner';
+    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fef3c7;color:#92400e;font:600 12px Inter,system-ui,sans-serif;padding:8px 14px;text-align:center;border-top:1px solid #f59e0b;';
+    document.body.appendChild(b);
+  }
+  b.textContent = '👁 Local preview — visible on THIS device only. Set up cloud storage (one-time) to share the latest data with everyone.';
+  b.style.display = 'block';
+}
+
+function onDataLoaded(obj, source) {
+  let leads;
+  if (Array.isArray(obj)) leads = obj;
+  else if (Array.isArray(obj.leads)) leads = obj.leads;
+  else if (Array.isArray(obj.data)) leads = obj.data;
+  else { showError('Invalid JSON structure. Expected { leads: [...] } or array.'); return; }
+
+  // ===== AUTO-DETECT TODAY DATE =====
+  // Priority:
+  //  1. JSON metadata (exportDate / generatedDate / reportDate / asOfDate)
+  //  2. Latest dateTime found anywhere in the data (lastUpdate, comments)
+  //  3. System current date
+  const detection = detectReportDate(obj, leads);
+  const today = detection.date;
+  today.setHours(0, 0, 0, 0);
+  window.REPORT_TODAY_SOURCE = detection.source;
+  window.REPORT_SOURCE_FILE = source || '';
+
+  PROCESSED = processData(leads, today, REPORT_YEAR);
+  PROCESSED.todaySource = detection.source;
+  PROCESSED.sourceFile = source || '';
+  console.log('[ABS CRM] Today auto-detected as ' + fmtDate(today) + ' (source: ' + detection.source + ')');
+  console.log('[ABS CRM] Processed', leads.length, 'leads · year', REPORT_YEAR);
+  console.log('[ABS CRM] Team:', PROCESSED.team);
+  renderAll();
+}
+
+// Detect the effective "today" — the latest reasonable date the JSON represents
+function detectReportDate(rawObj, leads) {
+  // 1. Check top-level metadata fields
+  const META_FIELDS = ['exportDate', 'generatedDate', 'reportDate', 'asOfDate', 'exportedAt', 'generatedAt', 'reportGeneratedDate', 'date', 'timestamp'];
+  if (rawObj && typeof rawObj === 'object' && !Array.isArray(rawObj)) {
+    for (const f of META_FIELDS) {
+      if (rawObj[f]) {
+        const dt = parseDt(rawObj[f]);
+        if (dt && !isNaN(dt)) return { date: dt, source: 'JSON metadata (' + f + ')' };
+      }
+    }
+  }
+  // 2. Walk all leads to find the latest activity date (lastUpdate + comments + lead updates)
+  let latest = null;
+  const candidates = [];
+  for (const L of leads) {
+    if (L.lastUpdate) candidates.push(parseDt(L.lastUpdate));
+    if (L.dateTime) candidates.push(parseDt(L.dateTime));
+    for (const c of (L.comments || [])) {
+      candidates.push(parseDt(c.dateTime || c.date));
+    }
+  }
+  for (const dt of candidates) {
+    if (dt && !isNaN(dt) && (!latest || dt > latest)) latest = dt;
+  }
+  // Don't use future-dated activity (sanity check)
+  const sysToday = new Date();
+  if (latest && latest <= new Date(sysToday.getTime() + 86400000)) {
+    return { date: latest, source: 'latest activity in data' };
+  }
+  // 3. Fallback: system current date
+  return { date: sysToday, source: 'system clock (no date in JSON)' };
+}
+
+function showError(msg) {
+  document.getElementById('loadingState').classList.add('hide');
+  document.getElementById('errorState').classList.remove('hide');
+  document.getElementById('errorMessage').textContent = msg;
+}
+
+// ================================================================
+// AUTO-REFRESH — poll for new uploads, refresh all open dashboards
+// ================================================================
+function startAutoRefresh() {
+  if (window.__poll) return; window.__poll = true;
+  const initial = (window.CLOUD_META && window.CLOUD_META.at) || '';
+  setInterval(async () => {
+    try {
+      const r = await fetch(API + '/health', { cache: 'no-store' });
+      const h = await r.json();
+      const at = h && h.meta ? (h.meta.uploadedAt || '') : '';
+      if (at && initial && at !== initial) {
+        flash('🔄 New data uploaded — refreshing…', 4000);
+        setTimeout(() => location.reload(), 1200);
+      }
+    } catch (e) {}
+  }, 20000);
+}
+
+// ================================================================
+// UPLOAD HANDLER (admin only)
+// ================================================================
+function openUpload() {
+  const user = window.CURRENT_USER || {};
+  const fi = document.createElement('input');
+  fi.type = 'file'; fi.accept = '.json,application/json';
+  fi.onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      flash('Reading ' + f.name + '…', 8000);
+      const text = await f.text();
+      const j = JSON.parse(text);
+      const leadCount = Array.isArray(j) ? j.length
+        : (Array.isArray(j.leads) ? j.leads.length : (Array.isArray(j.data) ? j.data.length : 0));
+      if (!leadCount) { flash('No leads found. Expected an array or { leads: [...] }'); return; }
+
+      // Is cloud storage (KV) configured?
+      let cloud = false;
+      try { const h = await (await fetch(API + '/health', { cache: 'no-store' })).json(); cloud = !!h.kv; } catch (e) {}
+
+      if (cloud) {
+        if (!user.token || user.role !== 'admin') { flash('Only admins can upload to the cloud'); return; }
+        if (!confirm('Upload ' + leadCount.toLocaleString() + ' leads? This becomes the latest data for ALL users.')) return;
+        flash('⏳ Compressing & uploading ' + leadCount.toLocaleString() + ' leads…', 20000);
+        const gz = await gzipString(text);
+        const res = await fetch(API + '/data', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + user.token, 'Content-Type': 'application/octet-stream', 'X-Lead-Count': String(leadCount) },
+          body: gz
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || ('Upload failed (' + res.status + ')'));
+        flash('✅ Uploaded! Refreshing…');
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        // No cloud storage yet -> render on THIS device only (no reload, avoids storage limits)
+        if (!confirm('Show ' + leadCount.toLocaleString() + ' leads as a local preview?\n(Cloud storage is not set up, so this will NOT sync to other users.)')) return;
+        onDataLoaded(j, 'local-preview');
+        markLocalPreview();
+        flash('👁 Loaded as local preview (this device only)');
+      }
+    } catch (err) {
+      flash('Upload failed: ' + (err.message || err));
+    }
+  };
+  fi.click();
+}
+
+// gzip a string -> ArrayBuffer (for cloud upload)
+async function gzipString(str) {
+  const cs = new CompressionStream('gzip');
+  const stream = new Response(new Blob([str])).body.pipeThrough(cs);
+  return await new Response(stream).arrayBuffer();
+}
+
+// ================================================================
+// BOOT
+// ================================================================
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+if (!window.__DEFER_LOAD) loadData();
+</script>
+
+</body>
+</html>

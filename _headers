@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#0a2540">
+<title>ABS CRM Admin — User & Data Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a2540; --navy-2: #1e3a5f; --gold: #d4af37;
+  --bg: #f5f7fa; --card: #fff; --border: #e5e9ef; --border-strong: #cfd6e0;
+  --text: #0a2540; --muted: #6b7280;
+  --green: #16a34a; --green-soft: #d1fae5; --green-ink: #047857;
+  --red: #dc2626; --red-soft: #fee2e2; --red-ink: #b91c1c;
+  --amber: #f59e0b; --amber-soft: #fef3c7; --amber-ink: #92400e;
+  --blue: #2563eb; --blue-soft: #dbeafe; --blue-ink: #1e40af;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); min-height: 100vh; }
+body { font-family: 'Inter', -apple-system, system-ui, sans-serif; color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select { font-family: inherit; }
+a { color: var(--blue); text-decoration: none; }
+
+.app-header {
+  background: var(--navy); color: #fff;
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 3px rgba(10,37,64,0.10);
+}
+.app-title { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+.who { font-size: 12px; color: rgba(255,255,255,0.75); margin-right: 4px; }
+.btn-ghost { background: rgba(255,255,255,0.10); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.btn-ghost:hover { background: rgba(255,255,255,0.18); }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 22px 18px; }
+
+.warning-banner {
+  background: var(--amber-soft); color: var(--amber-ink);
+  padding: 12px 16px; border-radius: 10px;
+  font-size: 13px; line-height: 1.5;
+  border-left: 4px solid var(--amber);
+  margin-bottom: 18px;
+  display: none;
+}
+.warning-banner.show { display: block; }
+.warning-banner strong { font-weight: 800; }
+.warning-banner code { background: rgba(146,64,14,0.10); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+
+.mode-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px; font-size: 12px; color: var(--muted);
+}
+.mode-pill {
+  display: inline-block; font-size: 10px; font-weight: 800;
+  padding: 3px 9px; border-radius: 10px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.mode-pill.sb { background: var(--green-soft); color: var(--green-ink); }
+.mode-pill.file { background: var(--blue-soft); color: var(--blue-ink); }
+
+.tabs-bar {
+  display: flex; gap: 4px; margin-bottom: 18px;
+  background: #fff; padding: 5px;
+  border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(10,37,64,0.04);
+  overflow-x: auto;
+}
+.tab-btn {
+  flex: 0 0 auto; padding: 10px 16px;
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  border-radius: 7px; transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.tab-btn:hover:not(.active) { background: var(--bg); color: var(--text); }
+.tab-btn.active { background: #f0f4fa; color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--gold); border-radius: 7px 7px 0 0; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px; box-shadow: 0 1px 3px rgba(10,37,64,0.04);
+  margin-bottom: 16px;
+}
+.card-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 14px; letter-spacing: -0.2px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+@media (max-width: 700px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; }
+.label { font-size: 11px; font-weight: 700; color: #374151; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.input, .select {
+  padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 7px;
+  font-size: 13.5px; background: #fff; transition: border 0.15s, box-shadow 0.15s;
+}
+.input:focus, .select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(10,37,64,0.08); }
+
+.btn-primary {
+  background: var(--navy); color: #fff;
+  padding: 10px 18px; border-radius: 7px;
+  font-size: 13px; font-weight: 700;
+  transition: background 0.15s, transform 0.05s;
+}
+.btn-primary:hover { background: var(--navy-2); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-danger { background: var(--red); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-secondary { background: var(--bg); color: var(--navy); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.btn-secondary:hover { background: #eef1f5; }
+
+.alert { padding: 10px 14px; border-radius: 7px; font-size: 12.5px; margin-top: 12px; display: none; line-height: 1.45; }
+.alert.show { display: block; }
+.alert.error { background: var(--red-soft); color: var(--red-ink); border-left: 3px solid var(--red); }
+.alert.success { background: var(--green-soft); color: var(--green-ink); border-left: 3px solid var(--green); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { text-align: left; padding: 10px 12px; background: var(--bg); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; border-bottom: 1px solid var(--border); }
+tbody td { padding: 12px; border-bottom: 1px solid #f0f3f7; vertical-align: middle; }
+tbody tr:hover { background: #fafbfc; }
+.role-pill { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+.role-admin { background: var(--red-soft); color: var(--red-ink); }
+.role-viewer { background: var(--blue-soft); color: var(--blue-ink); }
+.role-counsellor { background: var(--green-soft); color: var(--green-ink); }
+.role-branchhead { background: var(--amber-soft); color: var(--amber-ink); }
+.empty-state { text-align: center; padding: 30px 20px; color: var(--muted); font-size: 13px; }
+
+.dropzone {
+  border: 2px dashed #cbd5e0; border-radius: 10px;
+  padding: 32px; text-align: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  background: #fafbfc;
+}
+.dropzone:hover, .dropzone.drag { background: #f0f4fa; border-color: var(--navy); }
+.dropzone-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+.dropzone-text { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+.dropzone-sub { font-size: 12px; color: var(--muted); }
+
+.upload-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: #fafbfc;
+  border: 1px solid var(--border); border-radius: 7px;
+  margin-bottom: 6px; font-size: 12.5px; gap: 8px; flex-wrap: wrap;
+}
+.upload-row .who { color: var(--muted); font-size: 11.5px; }
+.upload-row .when { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.upload-row .count { font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+.live-badge { background: var(--green-soft); color: var(--green-ink); padding: 2px 7px; border-radius: 8px; font-size: 9.5px; font-weight: 800; margin-left: 6px; letter-spacing: 0.4px; }
+
+.lock-screen { display: flex; align-items: center; justify-content: center; min-height: 70vh; padding: 20px; }
+.lock-card {
+  background: #fff; padding: 36px 30px; border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(10,37,64,0.10);
+  max-width: 360px; width: 100%; text-align: center;
+  border: 1px solid var(--border);
+}
+.lock-card h2 { color: var(--navy); margin-bottom: 6px; font-size: 18px; }
+.lock-card p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+.setup-block {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 20px; margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(10,37,64,0.04);
+}
+.setup-block h3 { font-size: 14px; color: var(--navy); margin-bottom: 10px; }
+.setup-block p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+.setup-block code { background: var(--bg); padding: 2px 7px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-title">🔐 ABS Admin Panel</div>
+  <div class="header-actions">
+    <span class="who" id="whoLabel"></span>
+    <a href="index.html" class="btn-ghost" style="text-decoration:none;">← Dashboard</a>
+    <button class="btn-ghost" onclick="doLogout()">Logout</button>
+  </div>
+</header>
+
+<div class="container" id="adminContent" style="display:none;">
+
+  <div class="mode-row">
+    <span>Mode:</span>
+    <span class="mode-pill" id="modePill">—</span>
+    <span id="modeNote"></span>
+  </div>
+
+  <div class="warning-banner" id="fileWarning">
+    📂 <strong>File mode active.</strong> Cloud storage isn't wired up yet, so adding users and uploading shared data are disabled. Bind a KV namespace named <code>CRM_KV</code> to enable team-wide sync.
+    See the <strong>Setup Guide</strong> tab for the one-time step.
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-panel="users" onclick="switchPanel('users')">👥 Users</button>
+    <button class="tab-btn" data-panel="data" onclick="switchPanel('data')">📤 Data Upload</button>
+    <button class="tab-btn" data-panel="setup" onclick="switchPanel('setup')">⚙️ Setup Guide</button>
+  </div>
+
+  <!-- USERS PANEL -->
+  <div id="panel-users" class="panel active">
+    <div class="card">
+      <div class="card-title">➕ Add new user</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="label">Email</label>
+          <input type="email" class="input" id="newEmail" placeholder="counsellor@abs.com">
+        </div>
+        <div class="form-group">
+          <label class="label">Password</label>
+          <input type="text" class="input" id="newPassword" placeholder="min 6 chars">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="label">Role</label>
+          <select class="select" id="newRole">
+            <option value="viewer">Viewer (read-only)</option>
+            <option value="counsellor">Counsellor</option>
+            <option value="branchhead">Branch Head</option>
+            <option value="admin">Admin (full access)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Name</label>
+          <input type="text" class="input" id="newName" placeholder="Display name">
+        </div>
+        <div class="form-group">
+          <label class="label">Branch (optional)</label>
+          <input type="text" class="input" id="newBranch" placeholder="e.g. Bhayandar">
+        </div>
+      </div>
+      <button class="btn-primary" id="addUserBtn" onclick="addUser()">+ Add user</button>
+      <div class="alert" id="userAlert"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👥 All users <span style="color:var(--muted); font-weight:600; font-size:12px; margin-left:8px;" id="userCount"></span></div>
+      <div style="overflow-x: auto;">
+        <table id="usersTable">
+          <thead><tr><th>Email</th><th>Role</th><th>Name</th><th>Branch</th><th>Created</th><th></th></tr></thead>
+          <tbody id="usersBody"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA UPLOAD PANEL -->
+  <div id="panel-data" class="panel">
+    <div class="card">
+      <div class="card-title">📤 Upload CRM data (graph_report.json)</div>
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.5;">
+        Drag-drop the Digital Vikas JSON export. In <strong>Cloud mode</strong> it's compressed in your browser and becomes the live dataset for every logged-in user instantly — no redeploy. <strong>File mode</strong> uploads are disabled until you bind KV (see Setup Guide).
+      </p>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none;">
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div class="dropzone-icon">📁</div>
+        <div class="dropzone-text" id="dropzoneText">Drop graph_report.json here or click to choose</div>
+        <div class="dropzone-sub" id="dropzoneSub">Only JSON files · compressed before upload</div>
+      </div>
+      <div class="alert" id="uploadAlert"></div>
+    </div>
+
+    <div class="card" id="uploadHistoryCard">
+      <div class="card-title">📂 Current live dataset <span style="color:var(--muted); font-weight:600; font-size:12px; margin-left:8px;" id="uploadCount"></span></div>
+      <div id="uploadList"><div class="empty-state">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- SETUP PANEL -->
+  <div id="panel-setup" class="panel">
+    <div class="setup-block">
+      <h3>🚀 One-time setup: turn on cloud sync (Cloudflare KV)</h3>
+      <p>The whole site is already wired for the cloud — you just need to give it one place to store data. This is a <strong>one-time</strong> click in your Cloudflare dashboard; after that, every upload and user change syncs to everyone with <strong>no redeploy</strong>.</p>
+      <p>
+        <strong>1.</strong> In Cloudflare, open <em>Workers &amp; Pages → KV</em> and click <em>Create a namespace</em>. Name it anything (e.g. <code>abs-crm</code>).<br>
+        <strong>2.</strong> Open your Pages project → <em>Settings → Functions → KV namespace bindings</em> → <em>Add binding</em>.<br>
+        <strong>3.</strong> Set <strong>Variable name</strong> to exactly <code>CRM_KV</code> and pick the namespace from step 1. Save.<br>
+        <strong>4.</strong> Redeploy once (or just <em>Retry deployment</em>). Done — this page will flip to <span class="mode-pill sb">CLOUD</span> automatically.
+      </p>
+      <p style="margin-top:14px;"><strong>Default admin login</strong> (works immediately, even before KV):</p>
+      <p><code>admin@abs.com</code> / <code>abs@123</code> — change this password right after your first login</p>
+    </div>
+    <div class="setup-block">
+      <h3>📋 What works in each mode</h3>
+      <table style="margin-top: 8px;">
+        <thead><tr><th>Feature</th><th>File Mode</th><th>Cloud Mode</th></tr></thead>
+        <tbody>
+          <tr><td>View dashboard</td><td>✅ bundled graph_report.json</td><td>✅ latest upload from KV</td></tr>
+          <tr><td>Login</td><td>✅ from users.json</td><td>✅ from KV (sessions + roles)</td></tr>
+          <tr><td>Add/edit users</td><td>❌ requires manual JSON edit</td><td>✅ live</td></tr>
+          <tr><td>Upload data</td><td>⚠️ local preview only</td><td>✅ syncs to all users</td></tr>
+          <tr><td>Real-time refresh</td><td>❌</td><td>✅ auto-refresh on new upload</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lockScreen" style="display:none;">
+  <div class="lock-card">
+    <h2>🔒 Admin access only</h2>
+    <p>You need to be logged in as an administrator to view this page.</p>
+    <a href="login.html" class="btn-primary" style="text-decoration:none; display:inline-block;">Go to login</a>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ====================================================================
+// ABS CRM Admin — Cloudflare Pages Function backed by KV (no Supabase)
+// ====================================================================
+const API = '/api';
+
+function getCurrentUser() {
+  const s = localStorage.getItem('abs_user') || sessionStorage.getItem('abs_user');
+  if (!s) return null;
+  try { return JSON.parse(s); } catch { return null; }
+}
+function doLogout() {
+  const u = getCurrentUser();
+  // best-effort server logout; ignore failures
+  if (u && u.token) {
+    fetch(API + '/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + u.token } }).catch(() => {});
+  }
+  localStorage.removeItem('abs_user');
+  sessionStorage.removeItem('abs_user');
+  window.location.replace('login.html');
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso); if (isNaN(d)) return '—';
+  return d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+// Authenticated fetch wrapper — attaches Bearer token, bounces to login on 401.
+async function apiFetch(path, opts = {}) {
+  const u = getCurrentUser();
+  const headers = Object.assign({}, opts.headers || {});
+  if (u && u.token) headers['Authorization'] = 'Bearer ' + u.token;
+  const res = await fetch(API + path, Object.assign({}, opts, { headers }));
+  if (res.status === 401) { doLogout(); throw new Error('Session expired — please sign in again.'); }
+  return res;
+}
+
+let MODE = 'file'; // 'cloud' once KV-backed health confirms it
+
+// ===== Auth gate =====
+const user = getCurrentUser();
+if (!user || user.role !== 'admin') {
+  document.getElementById('lockScreen').style.display = 'flex';
+} else {
+  document.getElementById('adminContent').style.display = 'block';
+  document.getElementById('whoLabel').textContent = user.name + ' (admin)';
+  init();
+}
+
+async function init() {
+  // Detect whether cloud storage (KV) is wired up.
+  try {
+    const res = await fetch(API + '/health', { cache: 'no-store' });
+    const h = await res.json();
+    MODE = h && h.kv ? 'cloud' : 'file';
+  } catch {
+    MODE = 'file';
+  }
+  applyMode();
+  loadUsers();
+  if (MODE === 'cloud') loadCurrentDataset();
+}
+
+function applyMode() {
+  const modePill = document.getElementById('modePill');
+  const modeNote = document.getElementById('modeNote');
+  if (MODE === 'cloud') {
+    modePill.textContent = 'CLOUD';
+    modePill.classList.remove('file'); modePill.classList.add('sb');
+    modeNote.textContent = 'Synced via Cloudflare KV — changes visible to all users, no redeploy';
+    document.getElementById('fileWarning').classList.remove('show');
+    document.getElementById('uploadHistoryCard').style.display = '';
+  } else {
+    modePill.textContent = 'FILE';
+    modePill.classList.remove('sb'); modePill.classList.add('file');
+    modeNote.textContent = 'Reading bundled users.json — no sync (bind KV to enable)';
+    document.getElementById('fileWarning').classList.add('show');
+    document.getElementById('uploadHistoryCard').style.display = 'none';
+  }
+}
+
+function switchPanel(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+function showAlert(id, msg, type) {
+  const box = document.getElementById(id);
+  box.className = 'alert show ' + type;
+  box.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+  setTimeout(() => box.classList.remove('show'), 4500);
+}
+
+// ===== Load users (cloud API or bundled file) =====
+async function loadUsers() {
+  const body = document.getElementById('usersBody');
+  if (MODE === 'cloud') {
+    try {
+      const res = await apiFetch('/users');
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || ('HTTP ' + res.status)); }
+      const obj = await res.json();
+      renderUsers(obj.users || []);
+    } catch (e) {
+      body.innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--red)">Error: ${esc(e.message)}</td></tr>`;
+    }
+  } else {
+    try {
+      const res = await fetch('users.json?t=' + Date.now());
+      if (!res.ok) throw new Error('users.json not found');
+      const obj = await res.json();
+      const users = Array.isArray(obj) ? obj : (obj.users || []);
+      renderUsers(users.map(u => ({
+        email: u.email, role: u.role || 'viewer',
+        name: u.name || '', branch: u.branch || '', createdAt: u.createdAt || null
+      })));
+    } catch (e) {
+      body.innerHTML = `<tr><td colspan="6" class="empty-state">No users file found. Default admin login: admin@abs.com / abs@123</td></tr>`;
+    }
+  }
+}
+function renderUsers(data) {
+  const body = document.getElementById('usersBody');
+  if (!data || data.length === 0) {
+    body.innerHTML = '<tr><td colspan="6" class="empty-state">No users yet. Add one above.</td></tr>';
+    document.getElementById('userCount').textContent = '0 users';
+    return;
+  }
+  document.getElementById('userCount').textContent = data.length + ' user' + (data.length === 1 ? '' : 's');
+  const cloud = MODE === 'cloud';
+  body.innerHTML = data.map(u => `
+    <tr>
+      <td><strong>${esc(u.email)}</strong></td>
+      <td><span class="role-pill role-${esc(u.role)}">${esc(u.role)}</span></td>
+      <td>${esc(u.name || '—')}</td>
+      <td>${esc(u.branch || '—')}</td>
+      <td style="color:var(--muted); font-size:12px;">${u.createdAt ? fmtDate(u.createdAt) : '—'}</td>
+      <td style="text-align:right;">
+        ${cloud ? `<button class="btn-secondary" onclick="resetPwd('${esc(u.email)}')">🔑 Reset</button>` : ''}
+        ${cloud && u.email !== user.email ? `<button class="btn-danger" onclick="deleteUser('${esc(u.email)}')">🗑 Delete</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== Add user (cloud only; password hashed server-side) =====
+async function addUser() {
+  if (MODE !== 'cloud') { showAlert('userAlert', 'Adding users needs cloud storage. Bind a KV namespace (see Setup Guide).', 'error'); return; }
+  const email = document.getElementById('newEmail').value.toLowerCase().trim();
+  const pwd = document.getElementById('newPassword').value;
+  const role = document.getElementById('newRole').value;
+  const name = document.getElementById('newName').value.trim();
+  const branch = document.getElementById('newBranch').value.trim();
+  if (!email || !pwd) return showAlert('userAlert', 'Email and password required', 'error');
+  if (pwd.length < 6) return showAlert('userAlert', 'Password must be at least 6 characters', 'error');
+  const btn = document.getElementById('addUserBtn');
+  btn.disabled = true; btn.textContent = 'Adding…';
+  try {
+    const res = await apiFetch('/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pwd, role, name, branch })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || ('HTTP ' + res.status));
+    showAlert('userAlert', `User ${email} created with role: ${role}`, 'success');
+    ['newEmail','newPassword','newName','newBranch'].forEach(id => document.getElementById(id).value = '');
+    loadUsers();
+  } catch (err) {
+    showAlert('userAlert', err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '+ Add user';
+  }
+}
+
+async function deleteUser(email) {
+  if (!confirm(`Delete user ${email}? This cannot be undone.`)) return;
+  try {
+    const res = await apiFetch('/users', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || ('HTTP ' + res.status));
+    showAlert('userAlert', `Deleted ${email}`, 'success');
+    loadUsers();
+  } catch (err) { showAlert('userAlert', err.message, 'error'); }
+}
+async function resetPwd(email) {
+  const newPwd = prompt(`New password for ${email}:`);
+  if (!newPwd) return;
+  if (newPwd.length < 6) return alert('Password must be at least 6 characters');
+  try {
+    const res = await apiFetch('/users', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: newPwd })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || ('HTTP ' + res.status));
+    showAlert('userAlert', `Password reset for ${email}`, 'success');
+  } catch (err) { showAlert('userAlert', err.message, 'error'); }
+}
+
+// ===== Data upload =====
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+['dragenter','dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('drag'); }));
+dropzone.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+fileInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) handleFile(f); });
+
+// gzip a string in the browser -> Uint8Array
+async function gzipString(str) {
+  if (typeof CompressionStream === 'undefined') throw new Error('Your browser does not support compression. Use a recent Chrome/Edge/Firefox.');
+  const cs = new CompressionStream('gzip');
+  const writer = cs.writable.getWriter();
+  writer.write(new TextEncoder().encode(str));
+  writer.close();
+  const buf = await new Response(cs.readable).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+async function handleFile(file) {
+  if (!file.name.toLowerCase().endsWith('.json')) {
+    showAlert('uploadAlert', 'Only .json files accepted', 'error'); return;
+  }
+  document.getElementById('dropzoneText').textContent = 'Reading ' + file.name + '…';
+  try {
+    const text = await file.text();
+    const json = JSON.parse(text);
+    const leadCount = Array.isArray(json) ? json.length : (Array.isArray(json.leads) ? json.leads.length : (Array.isArray(json.data) ? json.data.length : 0));
+    if (!leadCount) throw new Error('No leads found. Expected [ ... ] or { leads: [...] }');
+
+    if (MODE !== 'cloud') {
+      showAlert('uploadAlert', 'Uploading shared data needs cloud storage. Bind a KV namespace (see Setup Guide), then upload here — no redeploy needed.', 'error');
+      document.getElementById('dropzoneText').textContent = 'Drop graph_report.json here or click to choose';
+      return;
+    }
+
+    if (!confirm(`Upload ${leadCount.toLocaleString()} leads? This becomes the live dataset for ALL users immediately.`)) {
+      document.getElementById('dropzoneText').textContent = 'Drop graph_report.json here or click to choose';
+      return;
+    }
+
+    document.getElementById('dropzoneText').textContent = 'Compressing ' + leadCount.toLocaleString() + ' leads…';
+    const gz = await gzipString(JSON.stringify(json));
+    document.getElementById('dropzoneText').textContent = `Uploading ${(gz.length/1048576).toFixed(1)} MB…`;
+    const res = await apiFetch('/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Lead-Count': String(leadCount) },
+      body: gz
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || ('HTTP ' + res.status));
+    showAlert('uploadAlert', `✨ Uploaded ${leadCount.toLocaleString()} leads. All dashboards will refresh within ~20s.`, 'success');
+    document.getElementById('dropzoneText').textContent = '✅ Upload complete';
+    document.getElementById('dropzoneSub').textContent = leadCount.toLocaleString() + ' leads are now live for everyone';
+    loadCurrentDataset();
+    setTimeout(() => {
+      document.getElementById('dropzoneText').textContent = 'Drop graph_report.json here or click to choose';
+      document.getElementById('dropzoneSub').textContent = 'Only JSON files · compressed before upload';
+    }, 4000);
+  } catch (err) {
+    showAlert('uploadAlert', err.message || 'Upload failed', 'error');
+    document.getElementById('dropzoneText').textContent = 'Drop graph_report.json here or click to choose';
+  }
+}
+
+// ===== Current live dataset (single latest, from health meta) =====
+async function loadCurrentDataset() {
+  const list = document.getElementById('uploadList');
+  try {
+    const res = await fetch(API + '/health', { cache: 'no-store' });
+    const h = await res.json();
+    const meta = h && h.meta;
+    if (!meta) {
+      list.innerHTML = '<div class="empty-state">No data uploaded yet. Upload graph_report.json above to go live.</div>';
+      document.getElementById('uploadCount').textContent = '0 datasets';
+      return;
+    }
+    document.getElementById('uploadCount').textContent = 'current';
+    list.innerHTML = `
+      <div class="upload-row">
+        <div>
+          <span class="count">${Number(meta.count || 0).toLocaleString()} leads</span>
+          <span class="live-badge">LIVE</span>
+          <span class="who"> · by ${esc(meta.uploadedBy || 'unknown')}</span>
+        </div>
+        <div class="when">${fmtDate(meta.uploadedAt)}</div>
+      </div>`;
+  } catch (e) {
+    list.innerHTML = `<div class="empty-state" style="color:var(--red)">Error: ${esc(e.message)}</div>`;
+  }
+}
+</script>
+</body>
+</html>
